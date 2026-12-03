@@ -1,5 +1,5 @@
 /* ConTech OS prototype: core screens (owner: shell).
-   login, signin, create-account, home, notifications, create, confirm-need, matches, match, request-intro, intro-sent.
+   home, notifications, create, confirm-need, matches, match, request-intro, intro-sent.
    Demo data only. */
 (function () {
   'use strict';
@@ -18,85 +18,9 @@
       '<div><h3>' + title + '</h3><p class="meta">' + meta + '</p></div>' + icon('chevron') + '</a>';
   }
   function thumb(name) { return '<span class="thumb">' + img(name) + '</span>'; }
-  function lockup(go) {
-    return '<a class="lockup" href="#/' + go + '" data-go="' + go + '" aria-label="ConTech OS"><svg class="mark" aria-hidden="true"><use href="#m-32"/></svg>' +
-      '<span class="wm" aria-hidden="true">ConTech<i>OS</i></span></a>';
-  }
   var MAYA_AVATAR = '<span class="avatar">' + img('maya', 'Maya Laurent') + '</span>';
 
-  /* ---------- login (welcome) ---------- */
-  Proto.screen('login', {
-    tab: null,
-    render: function () {
-      return body('welcome-body',
-        '<div class="welcome-photo">' + img('earth-sunset', 'A site crew and an excavator against the evening sky') + '</div>' +
-        '<header class="bar">' + lockup('login') + '</header>' +
-        '<h1 class="disp welcome-line">Connection<br>creates<br>growth.</h1>' +
-        '<p class="welcome-sub">Describe a need. Find the companies, experts and proof behind real projects.</p>' +
-        '<div class="welcome-actions">' +
-          '<button class="btn btn-primary" type="button" data-go="signin">Sign in' + icon('arrow') + '</button>' +
-          '<button class="btn btn-ghost" type="button" data-go="create-account">Create account</button>' +
-        '</div>');
-    }
-  });
-
-  /* ---------- sign in ---------- */
-  Proto.screen('signin', {
-    tab: null,
-    render: function () {
-      return body('',
-        '<header class="bar">' + lockup('login') + '</header>' +
-        '<p class="disp welcome" aria-hidden="true">Welcome<br>back.</p>' +
-        '<h1 class="signin-title">Sign in to your account</h1>' +
-        '<p class="signin-sub">Access your projects and network.</p>' +
-        '<form class="signin-form">' +
-          '<div class="signin-fields">' +
-            '<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="off" value="john@metrobuild.com"></div>' +
-            '<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="off" value="demo-only-1"></div>' +
-            '<a class="go forgot" href="#" data-forgot>Forgot password</a>' +
-          '</div>' +
-          '<p class="or"><span>or continue with <a href="#" data-linkedin>LinkedIn</a></span></p>' +
-          '<div class="signin-actions">' +
-            '<button class="btn btn-primary" type="submit">Sign in' + icon('arrow') + '</button>' +
-            '<button class="btn btn-secondary" type="button" data-go="create-account">Create account</button>' +
-          '</div>' +
-        '</form>');
-    },
-    mount: function (root) {
-      root.querySelector('form').addEventListener('submit', function () { Proto.go('home'); });
-      root.querySelector('[data-forgot]').addEventListener('click', function () { Proto.toast('Reset link sent to john@metrobuild.com'); });
-      root.querySelector('[data-linkedin]').addEventListener('click', function () { Proto.go('home'); });
-    }
-  });
-
-  /* ---------- create account ---------- */
-  Proto.screen('create-account', {
-    tab: null,
-    render: function () {
-      var roles = ['Contractor', 'Solution provider', 'Investor', 'Expert', 'University'];
-      return body('',
-        Proto.header({ back: true, title: 'Create account' }) +
-        '<h2 class="page-title">Join the network</h2>' +
-        '<p class="page-sub">Three details and you are in.</p>' +
-        '<form class="signin-form">' +
-          '<div class="signin-fields">' +
-            '<div class="field"><label for="ca-name">Full name</label><input id="ca-name" type="text" autocomplete="off" value="John Carter"></div>' +
-            '<div class="field"><label for="ca-email">Work email</label><input id="ca-email" type="email" autocomplete="off" value="john@metrobuild.com"></div>' +
-          '</div>' +
-          '<p class="group-label" id="ca-role">Your role</p>' +
-          '<div class="chips chips-wrap" role="group" aria-labelledby="ca-role">' + roles.map(function (role, i) {
-            return '<button class="chip" type="button" aria-pressed="' + (i === 0) + '">' + role + '</button>';
-          }).join('') + '</div>' +
-          '<div class="foot">' +
-            '<button class="btn btn-primary" type="submit">Create account' + icon('arrow') + '</button>' +
-            '<p class="foot-note">Already a member? <a href="#/signin" data-go="signin">Sign in</a></p>' +
-          '</div>' +
-        '</form>');
-    },
-    mount: function (root) {
-      root.querySelector('form').addEventListener('submit', function () { Proto.go('home'); });
-    }
-  });
+  /* login, signin and create-account live in screens/auth.js (4 Dec 2026) */
 
   /* ---------- moves: what waits on you (rules in brain/02-product.md, 4 Dec 2026) ----------
      A move = one thing waiting on John, with one verb. Order: today, then waiting on you, then new.

@@ -1,7 +1,6 @@
 /* Core screens (owner: shell): login, signin, create-account, home, notifications, create, confirm-need,
    matches, match, request-intro, intro-sent. New values are built from the brand steps. */
 :root {
-  --welcome-photo: 400px;          /* the sky above the welcome line */
   --result-photo: 120px;
   --mark-l: var(--space-8);        /* 89 */
   --motion-rise: 450ms;
@@ -22,22 +21,6 @@
 .screen .btn { transition: background-color var(--motion-press) ease-out, border-color var(--motion-press) ease-out,
   color var(--motion-press) ease-out, transform var(--motion-press) ease-out; }
 .screen .rowitem:active h3 { text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: var(--space-1); }
-
-/* ---------- login (welcome) ---------- */
-[data-screen="login"] { background: var(--color-dark-page); color: var(--color-dark-text); }
-.welcome-body { position: relative; padding-bottom: var(--space-5); }
-.welcome-photo { position: absolute; inset: 0 0 auto 0; height: var(--welcome-photo); }
-.welcome-photo img { object-position: 100% 50%; }
-.welcome-photo::after { content: ""; position: absolute; inset: 0;
-  background: linear-gradient(to bottom, transparent 52%, var(--color-dark-page) 76%); }
-.welcome-body > :not(.welcome-photo) { position: relative; }
-.welcome-body .lockup { color: var(--color-dark-page); }
-.welcome-line { font-size: var(--type-display); white-space: nowrap; margin-top: auto; color: var(--color-dark-text); }
-.welcome-sub { margin-top: var(--space-3); font-size: var(--type-body); color: var(--color-dark-text-2); max-width: 300px; }
-.welcome-actions { display: grid; row-gap: var(--space-3); margin-top: var(--space-5); }
-[data-screen="login"] .btn-ghost { border: var(--line-width) solid var(--color-dark-text-2); color: var(--color-dark-text); }
-[data-screen="login"] .btn-ghost:hover, [data-screen="login"] .btn-ghost:active { border-color: var(--color-dark-text); }
-[data-screen="login"] :focus-visible { outline-color: var(--color-dark-text); }
 
 /* ---------- create account ---------- */
 .chips-wrap { flex-wrap: wrap; }

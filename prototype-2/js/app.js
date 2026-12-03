@@ -149,7 +149,7 @@
 
   function currentId() {
     var id = location.hash.replace(/^#\/?/, '').split('?')[0];
-    return id || 'home';
+    return id || 'login';   // a fresh visit starts at the welcome screen
   }
 
   function render(id, dir) {
@@ -240,7 +240,7 @@
     back: function () {
       var id = currentId();
       var target = stack.length > 1 ? stack[stack.length - 2]
-        : (id === 'signin' || id === 'create-account') ? 'login' : 'home';
+        : (id === 'signin' || id === 'create-account' || id === 'verify') ? (id === 'verify' ? 'create-account' : 'login') : 'home';
       if (target === id) return;
       backing = true;
       location.hash = '#/' + target;

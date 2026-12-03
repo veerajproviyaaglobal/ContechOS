@@ -56,8 +56,6 @@ html:not(.bare) .phone .app { padding-top: var(--status-height); padding-bottom:
   border-radius: 19px; background: #000; pointer-events: none; }
 .home-ind { position: absolute; z-index: 30; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69.5px;
   border-radius: 3px; background: var(--color-text); pointer-events: none; }
-.phone:has([data-screen="login"]) .status-bar { color: var(--color-dark-text); }
-.phone:has([data-screen="login"]) .home-ind { background: var(--color-dark-text); }
 
 .presenter { grid-column: 1; justify-self: end; width: var(--presenter-width); font-size: var(--type-body);
   line-height: var(--leading-text); color: var(--color-text); }
