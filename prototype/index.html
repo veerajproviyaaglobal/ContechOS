@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ConTech OS prototype</title>
+<script>
+  // ?bare or a phone-width window: only the app, no presentation frame.
+  (function () {
+    var root = document.documentElement;
+    var phone = Math.min(window.innerWidth, screen.width) <= 500;
+    if (phone || /[?&]bare\b/.test(location.search)) root.classList.add('bare');
+    if (phone) root.classList.add('fluid');
+    if (/[?&]still\b/.test(location.search)) root.classList.add('still');   // no entrance animations (screenshots)
+  })();
+</script>
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/core.css">
+<link rel="stylesheet" href="css/discover.css">
+<link rel="stylesheet" href="css/events.css">
+<link rel="stylesheet" href="css/nfc.css">
+</head>
+<body>
+
+<div class="stage">
+  <aside class="presenter" aria-label="Presenter panel">
+    <div class="presenter-brand">
+      <svg class="mark" aria-hidden="true"><use href="#m-std"/></svg>
+      <span class="wm" aria-label="ConTech OS">ConTech<i>OS</i></span>
+    </div>
+    <p class="presenter-line">Prototype for review. Demo data.</p>
+    <p class="label presenter-label">Jump to</p>
+    <nav class="jump" aria-label="Jump to a screen">
+      <a href="#/login" data-go="login">Sign in</a>
+      <a href="#/home" data-go="home">Home</a>
+      <a href="#/create" data-go="create">Create a need</a>
+      <a href="#/matches" data-go="matches">Matches</a>
+      <a href="#/match" data-go="match">Meet a collaborator</a>
+      <a href="#/discover" data-go="discover">Discover</a>
+      <a href="#/events" data-go="events">Events</a>
+      <a href="#/rex" data-go="rex">REX</a>
+      <a href="#/nfc" data-go="nfc">NFC connect</a>
+      <a href="#/profile" data-go="profile">Profile</a>
+    </nav>
+    <div class="presenter-keys">
+      <button type="button" data-back><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Back</button>
+      <button type="button" data-forward aria-label="Forward"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <span>or the arrow keys</span>
+    </div>
+    <p class="presenter-now">Showing <span id="now-id">login</span></p>
+  </aside>
+
+  <div class="phone-fit">
+    <div class="phone" id="phone">
+      <div id="app"></div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="screens/core.js"></script>
+<script src="screens/discover.js"></script>
+<script src="screens/events.js"></script>
+<script src="screens/nfc.js"></script>
+</body>
+</html>

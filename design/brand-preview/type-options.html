@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConTech OS: three type combinations</title>
+<!-- Review page only: the fonts load from Google Fonts, so it needs the internet. The picked pair is stored in the prototype afterwards. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gf" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Big+Shoulders+Display:wght@700;800&family=Instrument+Sans:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=block">
+<style>
+  @font-face { font-family: "Six Caps"; font-weight: 400; src: url(../../prototype/assets/fonts/six-caps-latin.woff2) format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-weight: 400 600; src: url(../../prototype/assets/fonts/hanken-grotesk-latin.woff2) format("woff2"); }
+  :root { --ground: #E9E5DB; --navy: #0E1A3E; --navy-2: #13224F; --ink-2: #4A5363; --line: #CFC9BB; --action: #FF5A1F; --s: 0.62; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--navy); font: 14px/1.5 "Hanken Grotesk", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { padding: 34px 34px 13px; max-width: 900px; }
+  h1 { font-size: 21px; font-weight: 600; margin: 0 0 5px; }
+  header p { margin: 0; color: var(--ink-2); }
+  section { display: grid; grid-template-columns: 300px 1fr; gap: 34px; padding: 34px; border-top: 1px solid var(--line); align-items: start; }
+  .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; font-weight: 500; color: var(--ink-2); }
+  .tag b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--navy-2); color: #EDE8DE; font-weight: 600; letter-spacing: 0; font-size: 13px; }
+  .now .tag b { background: none; border: 1px solid var(--ink-2); color: var(--ink-2); }
+  h2 { font-size: 17px; font-weight: 600; margin: 13px 0 3px; }
+  .why { color: var(--ink-2); margin: 0 0 21px; }
+  .big { text-transform: uppercase; line-height: 0.96; margin: 0 0 13px; white-space: nowrap; }
+  .txt { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+  .txt strong { font-weight: 600; }
+  .small { font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; font-weight: 500; color: var(--ink-2); }
+  .phones { display: flex; gap: 21px; overflow-x: auto; padding-bottom: 8px; }
+  .phone { flex: none; width: calc(390px * var(--s)); height: calc(844px * var(--s)); border-radius: 13px; overflow: hidden; border: 1px solid var(--line); background: #F6F3EC; }
+  .phone iframe { width: 390px; height: 844px; border: 0; transform: scale(var(--s)); transform-origin: 0 0; display: block; }
+  .colour { display: flex; gap: 13px; margin-top: 13px; flex-wrap: wrap; }
+  .sw { width: 144px; }
+  .sw i { display: block; height: 55px; border-radius: 8px; margin-bottom: 5px; }
+  .sw span { display: block; font-size: 12px; color: var(--ink-2); }
+  @media (max-width: 900px) { section { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Three type combinations</h1>
+  <p>The same four screens in each row: welcome, home, create a need, connected. Only the fonts change. The first row is what we have now, for comparison. All fonts are free to use (SIL Open Font License). Every phone is live: you can scroll and tap inside it.</p>
+  <div class="colour">
+    <div class="sw"><i style="background:#060A12"></i><span>Before: text and dark ground #060A12</span></div>
+    <div class="sw"><i style="background:#121B2B"></i><span>Before: dark blocks #121B2B</span></div>
+    <div class="sw"><i style="background:#0E1A3E"></i><span>Now: text and dark ground #0E1A3E</span></div>
+    <div class="sw"><i style="background:#13224F"></i><span>Now: dark blocks #13224F</span></div>
+  </div>
+</header>
+<div id="rows"></div>
+<script>
+  // scale: how much smaller the big lines are set than with Six Caps, so the same words fit the same width.
+  const options = [
+    { key: 'now', tag: 'Now', name: 'Six Caps + Hanken Grotesk', why: 'What the founders saw. Very tall, very thin capitals.',
+      display: '"Six Caps"', text: '"Hanken Grotesk"', weight: 400, scale: 1, leading: 0.94, track: '0em' },
+    { key: 'a', tag: 'A', name: 'Antonio + Hanken Grotesk', why: 'Closest to now. Still tall capitals, but thicker and easier to read. The small text stays the same.',
+      display: '"Antonio"', text: '"Hanken Grotesk"', weight: 700, scale: 0.5, leading: 1.0, track: '-0.005em' },
+    { key: 'b', tag: 'B', name: 'Big Shoulders Display + Instrument Sans', why: 'The engineered one. Capitals drawn like steel signage, with a crisp, slightly narrow text font.',
+      display: '"Big Shoulders Display"', text: '"Instrument Sans"', weight: 800, scale: 0.51, leading: 0.96, track: '0em' },
+    { key: 'c', tag: 'C', name: 'Barlow Condensed + Plus Jakarta Sans', why: 'The softest one. Rounder capitals, and the text font the founders named in their own brand notes.',
+      display: '"Barlow Condensed"', text: '"Plus Jakarta Sans"', weight: 600, scale: 0.5, leading: 0.98, track: '0em' }
+  ];
+  const screens = ['login', 'home', 'create', 'nfc-success'];
+  const base = { 'display-xl': 160, display: 134, 'headline-l': 84, headline: 55 };
+  const fontsHref = document.getElementById('gf').href;
+
+  function css(o) {
+    if (o.key === 'now') return '';
+    let sizes = '';
+    for (const k in base) sizes += '--type-' + k + ':' + Math.round(base[k] * o.scale) + 'px;';
+    return ':root{--font-display:' + o.display + ',"Arial Narrow",sans-serif;--font-text:' + o.text + ',"Helvetica Neue",Arial,sans-serif;' +
+      '--weight-display:' + o.weight + ';--leading-display:' + o.leading + ';--track-display:' + o.track + ';' + sizes + '}';
+  }
+
+  const rows = document.getElementById('rows');
+  for (const o of options) {
+    const s = document.createElement('section');
+    s.className = o.key;
+    s.id = o.key;
+    s.innerHTML =
+      '<div><span class="tag"><b>' + o.tag + '</b>' + (o.key === 'now' ? 'For comparison' : 'Option') + '</span>' +
+      '<h2>' + o.name + '</h2><p class="why">' + o.why + '</p>' +
+      '<p class="big" style="font-family:' + o.display.replace(/"/g, "'") + ';font-weight:' + o.weight + ';font-size:' + Math.round(110 * o.scale) + 'px;letter-spacing:' + o.track + '">Structure<br>creates<br>connection.</p>' +
+      '<div style="font-family:' + o.text.replace(/"/g, "'") + '"><p class="small">Railway · Mexico City</p>' +
+      '<p class="txt"><strong>Monitor railway earthworks in Mexico.</strong> Three companies match this need. Maya Laurent leads solutions at InfraVision AI.</p></div></div>' +
+      '<div class="phones"></div>';
+    const phones = s.querySelector('.phones');
+    for (const id of screens) {
+      const p = document.createElement('div');
+      p.className = 'phone';
+      const f = document.createElement('iframe');
+      f.title = o.tag + ': ' + id;
+      f.loading = 'lazy';
+      f.src = '../../prototype/index.html?bare&still&opt=' + o.key + '#/' + id;
+      f.addEventListener('load', () => {
+        const d = f.contentDocument;
+        if (o.key === 'now') return;
+        const l = d.createElement('link'); l.rel = 'stylesheet'; l.href = fontsHref; d.head.append(l);
+        const st = d.createElement('style'); st.textContent = css(o); d.head.append(st);
+      });
+      p.append(f);
+      phones.append(p);
+    }
+    rows.append(s);
+  }
+</script>
+</body>
+</html>

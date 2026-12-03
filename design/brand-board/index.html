@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConTech OS brand board</title>
+<!--
+  One sheet, 16:9, drawn at 2560 x 1440 and scaled to the window.
+  Fonts: Big Shoulders Display (800) and Instrument Sans, SIL Open Font License 1.1, files in assets/fonts/.
+  Icons: Lucide (ISC licence), inline SVG.
+  Mark, colour tokens, type rules and components: from the brand spec (light set, phase one).
+-->
+<style>
+  @font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-style: normal; font-display: block;
+    src: url("assets/fonts/big-shoulders-display-800-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Instrument Sans"; font-weight: 400 600; font-style: normal; font-display: block;
+    src: url("assets/fonts/instrument-sans-latin.woff2") format("woff2"); }
+
+  :root {
+    --color-page: #F6F3EC;
+    --color-panel: #FFFFFF;
+    --color-text: #0E1A3E;
+    --color-text-2: #4A5363;
+    --color-text-3: #626B79;
+    --color-action: #FF5A1F;
+    --color-on-action: #0E1A3E;
+    --color-line: #DCD7CB;
+    --color-line-strong: #7E848F;
+    --color-disabled: #E7E3D9;
+    --color-dark-page: #0E1A3E;
+    --color-dark-panel: #13224F;
+    --color-dark-text: #EDE8DE;
+    --color-dark-text-2: #98A2B3;
+
+    --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --font-text: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+    --leading-display: 0.96;
+    --track-label: 0.13em;
+    --track-os: 0.06em;
+
+    /* space: 3 5 8 13 21 34 55 89 */
+    --s1: 3px; --s2: 5px; --s3: 8px; --s4: 13px; --s5: 21px; --s6: 34px; --s7: 55px; --s8: 89px;
+
+    /* the sheet's own type */
+    --b-label: 20px;
+    --b-cap: 20px;
+    --b-body: 24px;
+    --b-data: 26px;
+
+    --mark-cut: 0.62;
+    --mark-cut-32: 1;
+    --mark-cut-16: 2;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--color-page); overflow: hidden; }
+  h1, h2, h3, p, ul, dl, dd, dt, figure { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+  ul { list-style: none; }
+
+  .stage { position: absolute; left: 0; top: 0; width: 2560px; height: 1440px; transform-origin: 0 0;
+    background: var(--color-page); color: var(--color-text); font-family: var(--font-text);
+    font-size: var(--b-body); line-height: 1.4; font-weight: 400; -webkit-font-smoothing: antialiased;
+    padding: 48px; display: flex; flex-direction: column; }
+  .band { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s6); }
+  .band + .band { border-top: 1px solid var(--color-line); margin-top: var(--s5); padding-top: var(--s5); }
+  .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .disp { font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+    line-height: var(--leading-display); letter-spacing: 0; }
+  .label { font-size: var(--b-label); letter-spacing: var(--track-label); text-transform: uppercase;
+    font-weight: 500; line-height: 1.3; color: var(--color-text-2); }
+  .cap { font-size: var(--b-cap); color: var(--color-text-3); line-height: 1.35; }
+  .data { font-size: var(--b-data); font-weight: 600; line-height: 1.25; color: var(--color-text); }
+  .icon { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round; }
+
+  .head { display: flex; justify-content: space-between; align-items: baseline; height: 26px; margin-bottom: var(--s4); }
+  .head .label { color: var(--color-text); white-space: nowrap; }
+  .head .label b { font-weight: 500; color: var(--color-text-3); margin-right: var(--s4); }
+  .head .hint { color: var(--color-text-3); }
+
+  .mark { display: block; flex: none; fill: currentColor; }
+  .cut { fill: none; stroke-width: var(--mark-cut); }
+  .cut-32 { stroke-width: var(--mark-cut-32); }
+  .cut-16 { stroke-width: var(--mark-cut-16); }
+  .wm { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; line-height: var(--leading-display);
+    display: inline-flex; align-items: flex-start; white-space: nowrap; }
+  .wm i { font-style: normal; font-family: var(--font-text); font-weight: 600; font-size: 0.2em;
+    letter-spacing: var(--track-os); line-height: 1; margin-left: 0.12em; margin-top: 0.1em; }
+
+  /* band 1: logo, mark, feel */
+  .top { height: 352px; grid-template-rows: 352px; }
+  .s-logo { grid-column: 1 / span 4; display: flex; flex-direction: column; }
+  .s-mark { grid-column: 5 / span 5; display: flex; flex-direction: column; }
+  .s-feel { grid-column: 10 / span 3; display: flex; flex-direction: column; }
+
+  .lockup { display: flex; align-items: center; gap: var(--s7); margin-top: auto; }
+  .lockup .mark { width: 233px; height: 233px; }
+  .lockup .wm { font-size: 136px; }
+
+  .mark-grid { display: grid; grid-template-columns: 220px 220px 1fr; column-gap: var(--s6); flex: 1; }
+  .mark-grid > figure > svg { display: block; width: 220px; height: 220px; }
+  .mark-grid > figure > figcaption { margin-top: var(--s3); }
+  .mark-grid > figure > figcaption span { display: block; }
+  .mark-grid > figure:first-child .cap { white-space: nowrap; }
+  .grid-line { fill: none; stroke: var(--color-line-strong); stroke-width: 0.07; }
+  .arc-line { fill: none; stroke: var(--color-text); stroke-width: 0.14; }
+  .mark-side { display: flex; flex-direction: column; justify-content: space-between; }
+  .lead { font-size: var(--b-body); line-height: 1.4; color: var(--color-text); }
+  .versions { display: flex; align-items: flex-end; gap: var(--s6); }
+  .versions figure { display: grid; justify-items: start; row-gap: var(--s2); }
+  .m32 { width: 32px; height: 32px; } .m16 { width: 16px; height: 16px; }
+  .appicon { width: 64px; height: 64px; border-radius: 14px; background: var(--color-dark-panel);
+    display: grid; place-items: center; color: var(--color-dark-text); }
+  .appicon .mark { width: 40px; height: 40px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line); }
+  .tile { height: 64px; display: grid; place-items: center; }
+  .tile .mark { width: 44px; height: 44px; }
+  .tile-bone { background: var(--color-page); color: var(--color-text); }
+  .tile-navy { background: var(--color-dark-panel); color: var(--color-dark-text); }
+  .tile-orange { background: var(--color-action); color: var(--color-on-action); }
+  .tile-caps { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: var(--s2); }
+
+  .keywords { font-size: 26px; font-weight: 600; line-height: 1.38; color: var(--color-text); }
+  .principles { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s6); margin-top: var(--s4);
+    font-size: var(--b-cap); line-height: 1.5; color: var(--color-text-2); }
+  .motion { margin-top: auto; }
+  .motion .head { margin-bottom: var(--s3); }
+  .motion p { font-size: var(--b-cap); line-height: 1.4; color: var(--color-text-2); }
+
+  /* band 2: type */
+  .s-type { grid-column: 1 / -1; }
+  .giant { font-size: 108px; line-height: 0.96; white-space: nowrap; width: max-content; padding: 36px 0; }
+  .families { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s6); align-items: end;
+    margin-top: var(--s5); }
+  .type-head { grid-column: span 1; align-self: start; display: grid; row-gap: var(--s1); }
+  .type-head .label { color: var(--color-text); white-space: nowrap; }
+  .type-head .label b { font-weight: 500; color: var(--color-text-3); margin-right: var(--s4); }
+  .fam { grid-column: span 3; }
+  .fam-display { font-size: 44px; }
+  .fam-text { font-size: var(--s6); font-weight: 600; line-height: 1.1; }
+  .fam .cap { margin-top: var(--s2); }
+  .scale { grid-column: span 5; display: grid; grid-template-columns: repeat(6, 1fr); column-gap: var(--s6); }
+  .kv { display: grid; row-gap: var(--s1); }
+
+  /* band 3: components, colour, shape, app */
+  .bottom { flex: 1; min-height: 0; }
+  .s-comp { grid-column: 1 / span 4; display: flex; flex-direction: column; }
+  .s-side { grid-column: 5 / span 2; display: flex; flex-direction: column; justify-content: space-between; }
+  .s-app { grid-column: 7 / span 6; display: flex; flex-direction: column; }
+
+  .comp { display: grid; grid-template-columns: 522px 1fr; column-gap: var(--s6); flex: 1; }
+  .comp-col { display: grid; align-content: space-between; }
+  .comp-col .cap { margin-top: var(--s3); }
+
+  .swatches { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--s4); row-gap: var(--s4); }
+  .sw i { display: block; height: 30px; border: 1px solid var(--color-line); }
+  .sw p { margin-top: var(--s2); font-size: var(--b-cap); line-height: 1.25; color: var(--color-text); }
+  .sw span { display: block; color: var(--color-text-3); }
+  .rule { margin-top: var(--s5); }
+  .rule .cap { margin-top: var(--s1); color: var(--color-text-2); text-wrap: balance; }
+  .parked { margin-top: var(--s3); }
+
+  .radii { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--s4); }
+  .radii i { display: block; height: 40px; background: var(--color-panel); border: 1px solid var(--color-line-strong);
+    margin-bottom: var(--s3); }
+  .steps { display: flex; align-items: flex-end; gap: var(--s4); margin-top: var(--s5); }
+  .steps li { display: grid; row-gap: var(--s2); min-width: 34px; }
+  .steps i { display: block; height: var(--s5); background: var(--color-text); }
+
+  .phones { display: flex; justify-content: space-between; align-items: flex-end; flex: 1; }
+  .phone { width: 272px; border: 7px solid #0E1A3E; border-radius: 36px; overflow: hidden; background: var(--color-page); }
+  .phone img { display: block; width: 100%; height: auto; }
+
+  /* components, at phone size, shown at 1.5 */
+  .ui { zoom: 1.5; font-size: 13px; line-height: 1.45; color: var(--color-text); }
+  .ui :where(button, input) { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; }
+  .ui .label { font-size: 11px; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px;
+    padding: 0 13px; border-radius: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .ui .btn-primary { background: var(--color-action); color: var(--color-on-action); }
+  .ui .btn-secondary { background: var(--color-panel); border: 1px solid var(--color-line-strong); color: var(--color-text); }
+  .field { display: grid; }
+  .field label { margin-bottom: 5px; font-size: 13px; font-weight: 600; color: var(--color-text); }
+  .ui .field input { height: 36px; font-size: 13px; color: var(--color-text); width: 100%; padding: 0 8px;
+    background: var(--color-panel); border: 1px solid var(--color-line-strong); border-radius: 8px; }
+  .ui .field input::placeholder { color: var(--color-text-3); opacity: 1; }
+  .chips { display: flex; gap: 8px; }
+  .ui .chip { height: 44px; padding: 0 13px; border-radius: 8px; font-size: 13px; font-weight: 500;
+    background: var(--color-panel); border: 1px solid var(--color-line-strong); color: var(--color-text); white-space: nowrap; }
+  .ui .chip[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-page); }
+  .card { background: var(--color-panel); border: 1px solid var(--color-line); border-radius: 13px; }
+  .single { padding: 8px 13px; }
+  .rowitem { display: grid; grid-template-columns: auto 1fr auto; column-gap: 13px; align-items: center; min-height: 44px; }
+  .thumb { width: 55px; height: 55px; border-radius: 8px; overflow: hidden; background: var(--color-disabled); }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .rowitem h3 { font-size: 16px; font-weight: 600; line-height: 1.25; }
+  .rowitem .meta { display: flex; align-items: center; gap: 3px; color: var(--color-text-2); font-size: 12px; margin-top: 3px; }
+  .meta .icon { width: 13px; height: 13px; }
+  .rowitem > .icon { color: var(--color-text-2); }
+  .nav { display: grid; grid-template-columns: repeat(5, 1fr); height: 64px; background: var(--color-panel);
+    border: 1px solid var(--color-line); border-radius: 13px; isolation: isolate; }
+  .nav a { display: grid; grid-template-rows: 30px auto; justify-items: center; align-items: center; align-content: center;
+    row-gap: 3px; color: var(--color-text-2); position: relative; font-size: 11px; font-weight: 500; line-height: 1.2; }
+  .nav [aria-current="page"] { color: var(--color-text); font-weight: 600; }
+  .nav [aria-current="page"]::before { content: ""; position: absolute; inset: 5px 3px; z-index: -1;
+    background: var(--color-page); border-radius: 8px; }
+  .nav .create { color: var(--color-text); }
+  .nav .plus { width: 30px; height: 30px; background: var(--color-action); color: var(--color-on-action);
+    border-radius: 8px; display: grid; place-items: center; }
+  .need { display: block; background: var(--color-action); color: var(--color-on-action); padding: 8px 13px; border-radius: 13px; }
+  .need-q { display: block; font-size: 33px; color: var(--color-on-action); }
+  .need-bar { display: flex; align-items: center; margin-top: 5px; background: var(--color-panel); border-radius: 8px; padding-left: 13px; }
+  .ui .need input { flex: 1; min-width: 0; height: 44px; font-size: 16px; font-weight: 500; color: var(--color-text); }
+  .need-mic { width: 44px; height: 44px; display: grid; place-items: center; flex: none; }
+
+  @page { size: 2560px 1440px; margin: 0; }
+  @media print {
+    html, body { width: 2560px; height: 1440px; }
+    .stage { transform: none !important; left: 0 !important; top: 0 !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <!-- arcs 8, 5 and 3 of one golden spiral; the cut of one arm -->
+    <path id="arm" d="M13 0A8 8 0 0 1 21 8A5 5 0 0 1 16 13A3 3 0 0 1 13 10"/>
+    <!-- 16 px: arcs 8 and 5 only -->
+    <path id="arm-s" d="M13 0A8 8 0 0 1 21 8A5 5 0 0 1 16 13"/>
+    <!-- the whole spiral, arcs 8 5 3 2 1 1 -->
+    <path id="spiral" d="M13 0A8 8 0 0 1 21 8A5 5 0 0 1 16 13A3 3 0 0 1 13 10A2 2 0 0 1 15 8A1 1 0 0 1 16 9A1 1 0 0 1 15 10"/>
+    <!-- the centre the four arcs 3 enclose -->
+    <path id="star" d="M16 13A3 3 0 0 1 13 10A3 3 0 0 1 10 13A3 3 0 0 1 13 16A3 3 0 0 1 16 13Z"/>
+    <g id="squares">
+      <rect x="13" y="0" width="8" height="8"/><rect x="16" y="8" width="5" height="5"/><rect x="13" y="10" width="3" height="3"/>
+      <rect x="13" y="8" width="2" height="2"/><rect x="15" y="8" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/>
+      <rect x="21" y="0" width="5" height="13"/>
+    </g>
+    <mask id="cuts" maskUnits="userSpaceOnUse" x="-1" y="-1" width="28" height="28">
+      <rect x="-1" y="-1" width="28" height="28" fill="#fff"/>
+      <g class="cut" stroke="#000"><use href="#arm"/><use href="#arm" transform="rotate(90 13 13)"/><use href="#arm" transform="rotate(180 13 13)"/><use href="#arm" transform="rotate(270 13 13)"/></g>
+      <use href="#star" fill="#000"/>
+    </mask>
+    <mask id="cuts-32" maskUnits="userSpaceOnUse" x="-1" y="-1" width="28" height="28">
+      <rect x="-1" y="-1" width="28" height="28" fill="#fff"/>
+      <g class="cut cut-32" stroke="#000"><use href="#arm"/><use href="#arm" transform="rotate(90 13 13)"/><use href="#arm" transform="rotate(180 13 13)"/><use href="#arm" transform="rotate(270 13 13)"/></g>
+      <use href="#star" fill="#000"/>
+    </mask>
+    <mask id="cuts-16" maskUnits="userSpaceOnUse" x="-1" y="-1" width="28" height="28">
+      <rect x="-1" y="-1" width="28" height="28" fill="#fff"/>
+      <g class="cut cut-16" stroke="#000"><use href="#arm-s"/><use href="#arm-s" transform="rotate(90 13 13)"/><use href="#arm-s" transform="rotate(180 13 13)"/><use href="#arm-s" transform="rotate(270 13 13)"/></g>
+    </mask>
+    <symbol id="m-std" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12.69" mask="url(#cuts)"/></symbol>
+    <symbol id="m-32" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12.5" mask="url(#cuts-32)"/></symbol>
+    <symbol id="m-16" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" mask="url(#cuts-16)"/></symbol>
+
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+    <symbol id="i-proof" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  </defs>
+</svg>
+
+<main class="stage" id="stage">
+
+  <div class="band top">
+    <section class="s-logo">
+      <header class="head"><span class="label"><b>01</b>Logo</span><span class="label hint">Brand identity</span></header>
+      <div class="lockup" role="img" aria-label="ConTech OS">
+        <svg class="mark" viewBox="0 0 26 26"><use href="#m-std"/></svg>
+        <span class="wm">ConTech<i>OS</i></span>
+      </div>
+    </section>
+
+    <section class="s-mark">
+      <header class="head"><span class="label"><b>02</b>Mark</span><span class="label hint">1 1 2 3 5 8</span></header>
+      <div class="mark-grid">
+        <figure>
+          <svg viewBox="-0.2 -0.2 26.4 26.4" role="img" aria-label="Construction: four golden spirals in their square grid, inside a circle">
+            <g class="grid-line"><rect x="0" y="0" width="26" height="26"/><use href="#squares"/><use href="#squares" transform="rotate(90 13 13)"/><use href="#squares" transform="rotate(180 13 13)"/><use href="#squares" transform="rotate(270 13 13)"/></g>
+            <g class="arc-line"><circle cx="13" cy="13" r="13"/><use href="#spiral"/><use href="#spiral" transform="rotate(90 13 13)"/><use href="#spiral" transform="rotate(180 13 13)"/><use href="#spiral" transform="rotate(270 13 13)"/></g>
+          </svg>
+          <figcaption><span class="label">Art</span><span class="cap">The construction, drawn</span></figcaption>
+        </figure>
+        <figure>
+          <svg class="mark" viewBox="-0.2 -0.2 26.4 26.4" role="img" aria-label="Standard mark: solid disc, four arms cut out"><use href="#m-std" x="0" y="0" width="26" height="26"/></svg>
+          <figcaption><span class="label">Standard</span><span class="cap">The same arcs, cut from a disc</span></figcaption>
+        </figure>
+        <div class="mark-side">
+          <p class="lead">Four golden spirals, joined at one centre.<br>Four joined is connection.</p>
+          <div class="versions">
+            <figure><svg class="mark m32"><use href="#m-32"/></svg><figcaption class="cap">32</figcaption></figure>
+            <figure><svg class="mark m16"><use href="#m-16"/></svg><figcaption class="cap">16, favicon cut</figcaption></figure>
+            <figure><span class="appicon"><svg class="mark"><use href="#m-32"/></svg></span><figcaption class="cap">App icon</figcaption></figure>
+          </div>
+          <div>
+            <div class="tiles">
+              <div class="tile tile-bone"><svg class="mark"><use href="#m-std"/></svg></div>
+              <div class="tile tile-navy"><svg class="mark"><use href="#m-std"/></svg></div>
+              <div class="tile tile-orange"><svg class="mark"><use href="#m-std"/></svg></div>
+            </div>
+            <div class="tile-caps"><span class="cap">Navy on bone</span><span class="cap">Bone on navy</span><span class="cap">Navy on orange</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-feel">
+      <header class="head"><span class="label"><b>03</b>Feel</span></header>
+      <p class="keywords">Brutalism with minimalism. Construction and social, tied together. Clean. Spacious. Calm. One loud move per screen.</p>
+      <ul class="principles">
+        <li>Type does the work.</li><li>Space instead of boxes.</li>
+        <li>One ground, one accent.</li><li>Real people and sites.</li>
+      </ul>
+      <div class="motion">
+        <header class="head"><span class="label"><b>04</b>Motion</span></header>
+        <p>The mark draws its four cuts from edge to centre. Fades and eases, never bounces.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="band">
+    <section class="s-type">
+      <p class="disp giant" id="giant">Structure creates connection. Connection creates growth.</p>
+      <div class="families">
+        <div class="type-head"><span class="label"><b>05</b>Type</span><span class="cap">Huge against small</span></div>
+        <div class="fam"><p class="disp fam-display">Big Shoulders Display</p><p class="cap">Display. Weight 800, capitals, for the big lines.</p></div>
+        <div class="fam"><p class="fam-text">Instrument Sans</p><p class="cap">Text, and all type at 21 and below. 400, 500, 600.</p></div>
+        <dl class="scale">
+          <div class="kv"><dt class="label">Display</dt><dd class="data">68</dd></div>
+          <div class="kv"><dt class="label">Headline</dt><dd class="data">28</dd></div>
+          <div class="kv"><dt class="label">Title</dt><dd class="data">21</dd></div>
+          <div class="kv"><dt class="label">Data</dt><dd class="data">16</dd></div>
+          <div class="kv"><dt class="label">Body</dt><dd class="data">13</dd></div>
+          <div class="kv"><dt class="label">Label</dt><dd class="data">11</dd></div>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <div class="band bottom">
+    <section class="s-comp">
+      <header class="head"><span class="label"><b>06</b>Components</span></header>
+      <div class="comp">
+        <div class="comp-col">
+          <div>
+            <div class="ui"><div class="need">
+              <label class="disp need-q" for="need-demo">What do you need today?</label>
+              <div class="need-bar">
+                <input id="need-demo" type="text" value="Earthworks monitoring">
+                <button class="need-mic" type="button" aria-label="Speak your need"><svg class="icon"><use href="#i-mic"/></svg></button>
+              </div>
+            </div></div>
+            <p class="cap">The need field, card radius 13. The one orange field</p>
+          </div>
+          <div>
+            <div class="ui"><div class="card single"><div class="rowitem"><span class="thumb"><img alt="" src="assets/thumb-site.png"></span>
+              <div><h3>Meet GeoTrack</h3><p class="meta"><svg class="icon"><use href="#i-calendar"/></svg>Today, 14:30</p></div><svg class="icon"><use href="#i-chevron"/></svg></div></div></div>
+            <p class="cap">Card and list row. Hairlines and data stay square</p>
+          </div>
+          <div>
+            <div class="ui"><nav class="nav" aria-label="Bottom navigation, component">
+              <a aria-current="page"><svg class="icon"><use href="#i-home"/></svg>Home</a>
+              <a><svg class="icon"><use href="#i-compass"/></svg>Discover</a>
+              <a class="create"><span class="plus"><svg class="icon"><use href="#i-plus"/></svg></span>Create</a>
+              <a><svg class="icon"><use href="#i-calendar"/></svg>Events</a>
+              <a><svg class="icon"><use href="#i-proof"/></svg>REX</a>
+            </nav></div>
+            <p class="cap">Bottom navigation</p>
+          </div>
+        </div>
+        <div class="comp-col">
+          <div>
+            <div class="ui"><button class="btn btn-primary" type="button">Sign in<svg class="icon"><use href="#i-arrow"/></svg></button></div>
+            <p class="cap">Primary, radius 8</p>
+          </div>
+          <div>
+            <div class="ui"><button class="btn btn-secondary" type="button">Create account</button></div>
+            <p class="cap">Secondary</p>
+          </div>
+          <div>
+            <div class="ui"><div class="field"><label for="in-1">Email address</label><input id="in-1" type="email" placeholder="name@company.com"></div></div>
+            <p class="cap">Text input</p>
+          </div>
+          <div>
+            <div class="ui"><div class="chips"><button class="chip" type="button" aria-pressed="true">For you</button><button class="chip" type="button" aria-pressed="false">Experts</button></div></div>
+            <p class="cap">Chips, selected and not</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="s-side">
+      <section>
+        <header class="head"><span class="label"><b>07</b>Colour</span><span class="label hint">Light set</span></header>
+        <ul class="swatches">
+          <li class="sw"><i style="background:var(--color-page)"></i><p>Page<span>#F6F3EC</span></p></li>
+          <li class="sw"><i style="background:var(--color-panel)"></i><p>Panel<span>#FFFFFF</span></p></li>
+          <li class="sw"><i style="background:var(--color-text)"></i><p>Text<span>#0E1A3E</span></p></li>
+          <li class="sw"><i style="background:var(--color-dark-panel)"></i><p>Dark block<span>#13224F</span></p></li>
+          <li class="sw"><i style="background:var(--color-action)"></i><p>Action<span>#FF5A1F</span></p></li>
+          <li class="sw"><i style="background:var(--color-on-action)"></i><p>On-action<span>#0E1A3E</span></p></li>
+        </ul>
+        <div class="rule">
+          <p class="data">Orange means act.</p>
+          <p class="cap">A fill for the one action, with dark text on it.</p>
+        </div>
+        <p class="cap parked">Dark set, parked for a later phase.</p>
+      </section>
+      <section>
+        <header class="head"><span class="label"><b>08</b>Shape and space</span></header>
+        <dl class="radii">
+          <div class="kv"><i style="border-radius:12px"></i><dt class="label">Control</dt><dd class="data">8</dd></div>
+          <div class="kv"><i style="border-radius:19.5px"></i><dt class="label">Card</dt><dd class="data">13</dd></div>
+          <div class="kv"><i></i><dt class="label">Data</dt><dd class="data">Square</dd></div>
+        </dl>
+        <ul class="steps" aria-label="Spacing steps">
+          <li><i style="width:13px"></i><span class="cap">13</span></li>
+          <li><i style="width:21px"></i><span class="cap">21</span></li>
+          <li><i style="width:34px"></i><span class="cap">34</span></li>
+          <li><i style="width:55px"></i><span class="cap">55</span></li>
+          <li><i style="width:89px"></i><span class="cap">89</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <section class="s-app">
+      <header class="head"><span class="label"><b>09</b>App</span><span class="label hint">Sign-in · Home · Need · Match</span></header>
+      <div class="phones">
+        <figure class="phone"><img src="assets/a-signin.png" alt="App screen: sign-in"></figure>
+        <figure class="phone"><img src="assets/a-home.png" alt="App screen: home"></figure>
+        <figure class="phone"><img src="assets/a-need.png" alt="App screen: the need"></figure>
+        <figure class="phone"><img src="assets/a-match.png" alt="App screen: a match"></figure>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+<script>
+  // The sheet is drawn at 2560 x 1440 and scaled to the window, centred.
+  const stage = document.getElementById('stage');
+  const fit = () => {
+    const scale = Math.min(innerWidth / 2560, innerHeight / 1440);
+    stage.style.transform = `scale(${scale})`;
+    stage.style.left = `${(innerWidth - 2560 * scale) / 2}px`;
+    stage.style.top = `${(innerHeight - 1440 * scale) / 2}px`;
+  };
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

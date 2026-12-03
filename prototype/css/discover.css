@@ -1,0 +1,105 @@
+/* Discover screens. Owner: discover. Built only from the brand steps in brand.css. */
+:root {
+  --dv-hero-height: 233px;      /* company photo header */
+  --dv-portrait-height: 288px;  /* person portrait */
+  --dv-band-height: 144px;      /* capability photo band */
+  --dv-search-pad: calc(var(--space-4) + var(--icon-size) + var(--space-3));
+}
+
+.dv { display: block; padding-bottom: var(--space-5); }
+.dv .sub-head { margin-top: var(--space-6); }
+.dv .sub-head .cap { text-align: right; }
+
+/* the one huge line */
+.dv-loud { margin-top: var(--space-3); }
+
+/* search field */
+.dv-search { position: relative; margin-top: var(--space-4); }
+.dv-search > .icon { position: absolute; left: var(--space-4); top: 50%; transform: translateY(-50%); color: var(--color-text-2); pointer-events: none; }
+.screen .dv-search input { padding-left: var(--dv-search-pad); appearance: none; -webkit-appearance: none; }
+.dv-search input::-webkit-search-cancel-button { display: none; }
+.screen .dv-search input:not(:placeholder-shown) { font-weight: var(--weight-medium); padding-right: var(--touch); }
+.dv-clear { position: absolute; right: 0; top: 0; width: var(--touch); height: 100%; display: grid; place-items: center; color: var(--color-text-2);
+  transition: color var(--motion-press) ease-out; }
+.dv-clear:active { color: var(--color-text); }
+
+/* filter chips: one row that scrolls sideways to the screen edge */
+.dv-chips { margin: var(--space-4) calc(var(--space-edge) * -1) 0; padding: 0 var(--space-edge); overflow-x: auto; scrollbar-width: none; }
+.dv-chips::-webkit-scrollbar { display: none; }
+.dv-chips .chip { flex: none; }
+.dv-chips .chip:active { border-color: var(--color-text); }
+
+/* list rows: name, one line, proof, why */
+.dv-list { margin-top: var(--space-4); }
+.dv-row { width: 100%; text-align: left; align-items: start; transition: opacity var(--motion-press) ease-out; }
+.dv-row:active { opacity: 0.6; }
+.dv-row > .icon { align-self: center; }
+.dv-row-text { display: block; min-width: 0; align-self: center; }
+.dv-row .meta { display: block; }
+.dv-row .proof { display: flex; margin-top: var(--space-2); }
+.dv-row .dv-note { color: var(--color-text-2); }
+.dv-why { margin-top: var(--space-2); font-size: var(--type-body); line-height: 1.35; color: var(--color-text); text-wrap: pretty; }
+.dv-face { border-radius: 50%; }
+.dv-tile { display: grid; place-items: center; background: var(--color-dark-panel); color: var(--color-dark-text); }
+
+/* results */
+.dv-count { margin-top: var(--space-5); }
+.dv-count + .dv-list { margin-top: var(--space-4); }
+.dv-count + .sub-head { margin-top: var(--space-5); }
+@keyframes dv-in { from { opacity: 0; } to { opacity: 1; } }
+.dv-in { animation: dv-in 300ms ease-out both; }
+
+/* browse capabilities: plain rows on hairlines */
+.dv-cats { margin-top: var(--space-4); border-bottom: var(--line-width) solid var(--color-line); }
+.dv-cats li { border-top: var(--line-width) solid var(--color-line); }
+.dv-cat { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; column-gap: var(--space-4); width: 100%;
+  min-height: var(--control-height); text-align: left; transition: opacity var(--motion-press) ease-out; }
+.dv-cat:active { opacity: 0.6; }
+.dv-cat > .icon:last-child { color: var(--color-text-2); }
+
+/* company: photo header from edge to edge */
+.dv-hero { position: relative; height: var(--dv-hero-height); margin: var(--space-3) calc(var(--space-edge) * -1) 0;
+  background: var(--color-dark-panel); color: var(--color-dark-text); }
+.dv-hero .hero-text { left: var(--space-edge); right: var(--space-edge); bottom: var(--space-5); }
+.dv-hero h2 { margin-top: 0; }
+
+/* label-over-value facts */
+.dv-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-4); }
+.dv-facts .kv { padding: var(--space-4) 0; border-bottom: var(--line-width) solid var(--color-line); align-content: start; }
+.sub-head + .dv-facts { margin-top: var(--space-3); border-top: var(--line-width) solid var(--color-line); }
+
+/* why this fits, in plain words */
+.dv-fit { margin-top: var(--space-4); display: grid; row-gap: var(--space-4); }
+.dv-fit li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-4); align-items: start;
+  font-size: var(--type-lead); font-weight: var(--weight-medium); line-height: 1.3; }
+.dv-fit .icon { color: var(--color-success); }
+.dv-fit .dv-open { font-size: var(--type-body); font-weight: var(--weight-text); color: var(--color-text-2); align-items: center; }
+.dv-fit .dv-open .icon { color: var(--color-warning); }
+
+/* person and capability */
+.dv-portrait, .dv-band { margin-top: var(--space-3); border-radius: var(--radius-card); overflow: hidden; background: var(--color-dark-panel); }
+.dv-portrait { height: var(--dv-portrait-height); }
+.dv-band { height: var(--dv-band-height); }
+.dv-name { margin-top: var(--space-5); font-size: var(--type-title); font-weight: var(--weight-strong); line-height: var(--leading-title); }
+.dv-role { margin-top: var(--space-1); font-size: var(--type-lead); color: var(--color-text-2); }
+.dv-link { color: var(--color-text); font-weight: var(--weight-medium); text-decoration: underline;
+  text-decoration-color: var(--color-line-strong); text-underline-offset: var(--space-1); }
+.dv-place { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); color: var(--color-text-2); }
+.dv-place .icon { width: var(--space-4); height: var(--space-4); }
+.dv-lead { margin-top: var(--space-3); font-size: var(--type-lead); line-height: var(--leading-text); color: var(--color-text-2); }
+.dv-about { margin-top: var(--space-5); border-top: var(--line-width) solid var(--color-line); }
+.dv-about .kv { padding: var(--space-4) 0; border-bottom: var(--line-width) solid var(--color-line); row-gap: var(--space-2); }
+.dv-about dd { font-size: var(--type-lead); line-height: 1.4; align-items: start; gap: var(--space-3); }
+.dv-about dd .icon { margin-top: var(--space-1); color: var(--color-text-2); }
+
+/* the main action stays in reach at the bottom of the screen */
+.dv-actions { position: sticky; bottom: 0; z-index: 1; display: flex; gap: var(--space-3);
+  margin: var(--space-6) calc(var(--space-edge) * -1) calc(var(--space-5) * -1); padding: var(--space-4) var(--space-edge) var(--space-5);
+  background: var(--color-page); border-top: var(--line-width) solid var(--color-line); }
+.dv-actions .btn { width: auto; flex: 1; }
+.dv-actions .btn-secondary { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-in { animation: none; }
+  .dv-row, .dv-cat, .dv-clear { transition: none; }
+}

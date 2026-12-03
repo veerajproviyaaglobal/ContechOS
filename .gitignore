@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+*.log
+
+# Prototype screenshots taken while building (working files; the chosen ones live in design/brand-preview/)
+prototype/_shots/
