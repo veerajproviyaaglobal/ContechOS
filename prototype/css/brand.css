@@ -1,7 +1,7 @@
 /* ConTech OS brand: tokens and components, taken as they are from the approved brand spec (a.html, light).
-   Fonts: Big Shoulders Display and Instrument Sans (picked by Veeraj after the founders' meeting), SIL Open Font License 1.1, stored in assets/fonts. Icons: Lucide, ISC. */
-@font-face { font-family: "Big Shoulders Display"; font-style: normal; font-weight: 800; font-display: block;
-  src: url(../assets/fonts/big-shoulders-display-800-latin.woff2) format("woff2"); }
+   Fonts: Roboto Flex (display: bold, condensed to width 85, picked by Veeraj on 3 Dec 2026) and Instrument Sans, SIL Open Font License 1.1, stored in assets/fonts. Icons: Lucide, ISC. */
+@font-face { font-family: "Roboto Flex"; font-style: normal; font-weight: 700; font-display: block;
+  src: url(../assets/fonts/roboto-flex-display-latin.woff2) format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 600; font-display: block;
   src: url(../assets/fonts/instrument-sans-latin.woff2) format("woff2"); }
 
@@ -29,14 +29,14 @@
   --color-dark-text: #EDE8DE;
   --color-dark-text-2: #98A2B3;
 
-  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-display: "Roboto Flex", "Arial Narrow", sans-serif;
   --font-text: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
 
   /* type: 13, 21, 34, 55, 89 are Fibonacci steps */
-  --type-display-xl: 82px;
-  --type-display: 68px;
-  --type-headline-l: 43px;
-  --type-headline: 28px;
+  --type-display-xl: 72px;
+  --type-display: 56px;
+  --type-headline-l: 34px;
+  --type-headline: 24px;
   --type-title: 21px;
   --type-data: 16px;
   --type-lead: 16px;
@@ -44,19 +44,19 @@
   --type-body: 13px;
   --type-caption: 12px;
   --type-label: 11px;
-  --leading-display: 0.96;
+  --leading-display: 0.9;
   --leading-title: 1.25;
   --leading-text: 1.45;
-  --track-display: 0em;
+  --track-display: -0.015em;
   --track-data: 0em;
   --track-os: 0.06em;
   --track-label: 0.13em;
   --weight-text: 400;
   --weight-medium: 500;
   --weight-strong: 600;
-  --weight-display: 800;
+  --weight-display: 700;
   --wm-os-size: 0.2em;
-  --wm-os-gap: 0.12em;
+  --wm-os-gap: 0.06em;
   --wm-os-top: 0.1em;
   --type-nav: 11px;
 
