@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ConTech OS prototype 2</title>
+<script>
+  // ?bare or a phone-width window: only the app, no presentation frame.
+  (function () {
+    var root = document.documentElement;
+    var phone = Math.min(window.innerWidth, screen.width) <= 500;
+    if (phone || /[?&]bare\b/.test(location.search)) root.classList.add('bare');
+    if (phone) root.classList.add('fluid');
+    if (/[?&]still\b/.test(location.search)) root.classList.add('still');   // no entrance animations (screenshots)
+  })();
+</script>
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/core.css">
+<link rel="stylesheet" href="css/discover.css">
+<link rel="stylesheet" href="css/events.css">
+<link rel="stylesheet" href="css/rex.css">
+<link rel="stylesheet" href="css/outcome.css">
+<link rel="stylesheet" href="css/nfc.css">
+<link rel="stylesheet" href="css/need.css">
+<link rel="stylesheet" href="css/create.css">
+</head>
+<body>
+
+<div class="stage">
+  <aside class="presenter" aria-label="Presenter panel">
+    <div class="presenter-brand">
+      <svg class="mark" aria-hidden="true"><use href="#m-std"/></svg>
+      <span class="wm" aria-label="ConTech OS">ConTech<i>OS</i></span>
+    </div>
+    <p class="presenter-line">Prototype 2, wave 1: the heart. Demo data.</p>
+    <p class="label presenter-label">Jump to</p>
+    <nav class="jump" aria-label="Jump to a screen">
+      <a href="#/home" data-go="home">Home</a>
+      <a href="#/home-clear" data-go="home-clear">Home, all caught up</a>
+      <a href="#/moves" data-go="moves">Ready to move (all)</a>
+      <a href="#/create" data-go="create">New: choose (guided +)</a>
+      <a href="#/create-need" data-go="create-need">New: I need</a>
+      <a href="#/create-offer" data-go="create-offer">New: I offer</a>
+      <a href="#/create-proof" data-go="create-proof">New: I can prove</a>
+      <a href="#/confirm-need" data-go="confirm-need">Confirm need</a>
+      <a href="#/need" data-go="need">Your need (hub)</a>
+      <a href="#/review" data-go="review">A need's new fits (swipe)</a>
+      <a href="#/fit" data-go="fit">Match detail</a>
+      <a href="#/discover" data-go="discover">Discover: For you (swipe)</a>
+      <a href="#/discover-search" data-go="discover-search">Discover: search</a>
+      <a href="#/events" data-go="events">Events: live (day 1, 12:10)</a>
+      <a href="#/event-people" data-go="event-people">Events: people here (swipe)</a>
+      <a href="#/event-checkin" data-go="event-checkin">Events: your pass</a>
+      <a href="#/event" data-go="event">Events: event info</a>
+      <a href="#/event-soon" data-go="event-soon">Events: coming (get ready)</a>
+      <a href="#/event-recap" data-go="event-recap">Events: past (recap)</a>
+      <a href="#/meeting" data-go="meeting">Events: a meeting</a>
+      <a href="#/event-state-checkin" data-go="event-state-checkin">State: check-in not recorded</a>
+      <a href="#/event-state-full" data-go="event-state-full">State: event full</a>
+      <a href="#/event-state-cancelled" data-go="event-state-cancelled">State: event cancelled</a>
+      <a href="#/event-state-slots" data-go="event-state-slots">State: no shared times</a>
+      <a href="#/rex" data-go="rex">REX: the knowledge library</a>
+      <a href="#/rex-usecase" data-go="rex-usecase">REX: a use case</a>
+      <a href="#/rex-all" data-go="rex-all">REX: all field proof</a>
+      <a href="#/rex-mine" data-go="rex-mine">REX: your field proof</a>
+      <a href="#/rex-detail" data-go="rex-detail">REX: one record</a>
+      <a href="#/rex-confirm" data-go="rex-confirm">REX: confirm a result</a>
+      <a href="#/meet-request" data-go="meet-request">After: answer a meeting request</a>
+      <a href="#/meeting-log" data-go="meeting-log">After: log a meeting</a>
+      <a href="#/opportunity" data-go="opportunity">After: opportunity and pilot charter</a>
+      <a href="#/connections" data-go="connections">Network</a>
+      <a href="#/login" data-go="login">Sign in</a>
+    </nav>
+    <div class="presenter-keys">
+      <button type="button" data-back><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>Back</button>
+      <button type="button" data-forward aria-label="Forward"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      <span>or the arrow keys</span>
+    </div>
+    <p class="presenter-now">Showing <span id="now-id">login</span></p>
+  </aside>
+
+  <div class="phone-fit">
+    <div class="iphone">
+      <span class="iph-btn iph-action" aria-hidden="true"></span>
+      <span class="iph-btn iph-vol-up" aria-hidden="true"></span>
+      <span class="iph-btn iph-vol-down" aria-hidden="true"></span>
+      <span class="iph-btn iph-side" aria-hidden="true"></span>
+      <div class="phone" id="phone">
+        <div class="status-bar" aria-hidden="true">
+          <span class="sb-time">9:41</span>
+          <span class="sb-icons">
+            <svg viewBox="0 0 18 12" width="18" height="12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg viewBox="0 0 16 12" width="16" height="12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .5 10.4 10.4 0 0 0 .6 3.5l1.2 1.2A8.7 8.7 0 0 1 8 2.2Zm0 3.4c1.5 0 2.9.6 3.9 1.6l1.2-1.2A7.2 7.2 0 0 0 8 3.9a7.2 7.2 0 0 0-5.1 2.1l1.2 1.2c1-1 2.4-1.6 3.9-1.6Zm0 3.4c.6 0 1.1.2 1.6.6L8 11.2 6.4 9.6c.5-.4 1-.6 1.6-.6Z"/></svg>
+            <svg viewBox="0 0 27 13" width="27" height="13"><rect class="sb-case" x="0.5" y="0.5" width="23" height="12" rx="3.8" fill="none" stroke-width="1"/><rect x="2" y="2" width="20" height="9" rx="2.5"/><path d="M25 4.5v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z"/></svg>
+          </span>
+        </div>
+        <div class="island" aria-hidden="true"></div>
+        <div id="app"></div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+        <div class="home-ind" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="screens/core.js"></script>
+<script src="screens/discover.js"></script>
+<script src="screens/events.js"></script>
+<script src="screens/rex.js"></script>
+<script src="screens/outcome.js"></script>
+<script src="screens/nfc.js"></script>
+<script src="screens/need.js"></script>
+<script src="screens/create.js"></script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+/* ConTech OS prototype: the + as a guided flow (4 Dec 2026). Built on css/brand.css; only new values are variables.
+   Composition: one centre (the mark and its field), everything under it centred on the same axis, one orange action. */
+:root {
+  --gd-stage: 233px;     /* the moving centre's height */
+  --gd-mark: 55px;       /* the mark in the centre */
+  --gd-q: 34px;          /* the question */
+  --gd-glow-1: rgba(255, 90, 31, .30);    /* the brand orange, soft */
+  --gd-glow-2: rgba(255, 170, 72, .16);   /* its warm edge */
+  --gd-glass: rgba(255, 255, 255, .58);   /* frosted tiles over the glow */
+  --gd-lift: 0 1px 2px rgba(14,26,62,.05), 0 5px 13px rgba(14,26,62,.06);   /* their soft lift */
+  --gd-card-side: 34px;  /* the card's gap to the screen edge: the field shows through it */
+}
+
+.gd { position: relative; display: flex; flex-direction: column; padding-bottom: var(--space-5); }
+.gd > * { flex-shrink: 0; position: relative; z-index: 1; }
+/* a warm glow of the brand orange behind the centre, fading into the page (Veeraj's reference, 4 Dec 2026) */
+.gd::before { content: ""; position: absolute; z-index: 0; top: 0; left: calc(var(--space-edge) * -1); right: calc(var(--space-edge) * -1); height: 600px;
+  background: radial-gradient(ellipse 72% 52% at 50% 36%, var(--gd-glow-1), var(--gd-glow-2) 46%, transparent 76%); pointer-events: none; }
+
+/* top: back on the left, the step dots on the right */
+.gd-bar { display: flex; align-items: center; justify-content: space-between; min-height: var(--touch); margin-top: var(--space-2); }
+.gd-bar .label { color: var(--color-text-2); }
+.gd-back { width: var(--touch); height: var(--touch); margin-left: calc(var(--space-3) * -1); display: grid; place-items: center; color: var(--color-text); cursor: pointer; }
+.gd-dots { display: flex; gap: var(--space-1); }
+.gd-dots i { width: var(--space-5); height: 4px; border-radius: 2px; background: var(--color-line); transition: background var(--motion-enter) ease-out; }
+.gd-dots i.done, .gd-dots i.now { background: var(--color-text); }
+
+/* the moving centre */
+.gd-stage { position: relative; height: var(--gd-stage); margin: 0 calc(var(--space-edge) * -1); display: grid; place-items: center; }
+.gd-field { position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent); mask-image: radial-gradient(closest-side, #000 55%, transparent); }   /* fades to nothing before any edge: never a square cut */
+.gd-mark { position: relative; z-index: 1; width: var(--gd-mark); height: var(--gd-mark); color: var(--color-text); fill: var(--color-text); }
+
+/* the words under it: centred on the mark's axis */
+.gd-slot { display: flex; flex-direction: column; }
+.gd-slot.gd-out { opacity: 0; }
+@keyframes gd-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.gd-swap > * { animation: gd-in var(--motion-enter) ease-out both; }
+.gd-swap > :nth-child(2) { animation-delay: 60ms; }
+.gd-swap > :nth-child(3) { animation-delay: 120ms; }
+.gd-swap > :nth-child(4) { animation-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) { .gd-swap > * { animation: none; } .gd-slot { transition: none; } }
+
+.gd-say { text-align: center; }
+.gd-q { font-size: var(--gd-q); line-height: .95; text-wrap: balance; }
+.gd-hint { margin-top: var(--space-3); font-size: var(--type-body); line-height: var(--leading-text); color: var(--color-text-2); text-wrap: balance; }
+
+/* suggestions, then your own words */
+.gd-tries { display: flex; gap: var(--space-2); margin: var(--space-4) calc(var(--space-edge) * -1) 0; padding: var(--space-1) var(--space-edge) var(--space-2);
+  overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--space-edge); }
+.gd-tries::-webkit-scrollbar { display: none; }
+.gd-try { flex: none; scroll-snap-align: start; }
+.gd-try { white-space: nowrap; line-height: 1.25; background: var(--gd-glass); border-color: rgba(255,255,255,.75);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--gd-lift); }
+.gd-try[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-dark-text); }
+.gd-form { display: grid; row-gap: var(--space-3); margin-top: var(--space-4); }
+.gd-input { display: flex; align-items: flex-end; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  background: var(--gd-glass); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: var(--line-width) solid var(--color-line-strong); border-radius: var(--radius-control);
+  transition: border-color var(--motion-press) ease-out; }
+.gd-input:focus-within { border-color: var(--color-text); }
+.screen .gd-input textarea { flex: 1; min-height: var(--touch); padding: 11px 0; border: 0; background: none; resize: none; outline: 0;
+  font: inherit; font-size: var(--type-lead); line-height: 1.35; color: var(--color-text); }
+.screen .gd-input textarea::placeholder { color: var(--color-text-3); opacity: 1; }
+.gd-mic { flex: none; width: var(--touch); height: var(--touch); display: grid; place-items: center; border-radius: var(--radius-control); color: var(--color-text);
+  cursor: pointer; transition: background var(--motion-press) ease-out, color var(--motion-press) ease-out; }
+.gd-mic[aria-pressed="true"] { background: var(--color-text); color: var(--color-dark-text); }
+.gd-skip { justify-self: center; color: var(--color-text-2); }
+
+/* choose: the mark in the glow, then three plain rows. The whole row is the button (like the move tiles) */
+.gd-routes { display: grid; row-gap: var(--space-3); margin-top: var(--space-5); }
+.gd-route { display: grid; grid-template-columns: var(--touch) 1fr auto; column-gap: var(--space-4); align-items: center; width: 100%;
+  min-height: 68px; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); text-align: left; color: var(--color-text); cursor: pointer;
+  border-radius: var(--radius-card); background: var(--gd-glass); border: var(--line-width) solid rgba(255,255,255,.75);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: var(--gd-lift);
+  transition: transform var(--motion-press) ease-out, background var(--motion-press) ease-out; }
+.gd-route:active { transform: scale(.98); background: rgba(255,255,255,.8); }
+.gd-route-icon { display: grid; place-items: center; width: var(--touch); height: var(--touch); border-radius: var(--radius-control); background: var(--color-text); color: var(--color-dark-text); }
+.gd-route-icon .icon { width: 21px; height: 21px; }
+.gd-route-text { display: grid; row-gap: 2px; }
+.gd-route-name { font-size: var(--type-lead); font-weight: var(--weight-strong); line-height: 1.2; }
+.gd-route-line { font-size: var(--type-body); line-height: 1.3; color: var(--color-text-2); }
+.gd-route > .icon { width: 18px; height: 18px; color: var(--color-text); }
+
+/* after choosing, the mark gives way to the card and the field circles the card */
+.gd-card { display: none; }
+.gd-carding .gd-stage { height: auto; min-height: var(--gd-stage); padding: var(--space-6) var(--gd-card-side); }
+.gd-carding .gd-mark { display: none; }
+.gd-carding .gd-field { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }   /* around the card the ring sits further out */
+.gd-carding .gd-card { display: block; position: relative; z-index: 1; width: 100%; }
+@keyframes gc-in { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+.gc { padding: var(--space-4) var(--space-4) var(--space-3); border-radius: var(--radius-card);
+  background: rgba(255,255,255,.93); border: var(--line-width) solid rgba(255,255,255,.95);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: var(--gd-lift); }
+.gc.gc-enter { animation: gc-in 450ms cubic-bezier(.22,1,.36,1) both; }   /* once, when the mark gives way to it */
+.gc-head { display: flex; align-items: center; justify-content: space-between; min-height: 18px; }
+.gc-head .label { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-2); }
+.gc-mark { width: 18px; height: 18px; color: var(--color-text); fill: var(--color-text); transition: opacity 300ms ease-out; }
+@keyframes gc-breathe { 50% { opacity: .35; } }
+.gd-thinking .gc-mark { animation: gc-breathe 1s ease-in-out infinite; }
+.gc-live { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-success); }
+.gc-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.gc-live.gc-wait { color: var(--color-warning); }
+
+/* the title: the first answer, big */
+.gc-what { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); width: 100%; margin-top: var(--space-3);
+  padding-bottom: var(--space-4); border-bottom: var(--line-width) solid var(--color-line); text-align: left; color: var(--color-text); }
+.gc-title { font-size: var(--type-title); font-weight: var(--weight-strong); line-height: var(--leading-title); text-wrap: balance; }
+.gc-title.gc-ph { color: var(--color-text-3); font-weight: var(--weight-medium); }
+
+/* the lines: label over nothing yet, then the answer */
+.gc-rows { display: grid; }
+.gc-row { display: grid; grid-template-columns: 112px 1fr auto; column-gap: var(--space-3); align-items: baseline; width: 100%;
+  min-height: 30px; padding: var(--space-2) 0; border-bottom: var(--line-width) solid var(--color-line); text-align: left; color: var(--color-text); }
+.gc-row:last-child { border-bottom: 0; }
+.gc-row .label { color: var(--color-text-3); white-space: nowrap; }
+.gc-row .gc-v { font-size: var(--type-body); font-weight: var(--weight-strong); line-height: 1.35; }
+.gc-empty { display: block; align-self: center; width: 56%; height: 7px; border-radius: 4px; background: rgba(14,26,62,.08); }
+/* the line being asked now: its blank breathes, its label turns navy */
+@keyframes gc-wait { 50% { opacity: .45; } }
+.gc-now .label { color: var(--color-text); }
+.gc-now .gc-empty { background: rgba(14,26,62,.16); animation: gc-wait 1.4s ease-in-out infinite; }
+.gc-now.gc-what .gc-ph { color: var(--color-text-2); }
+/* an answer just landed: it fades in */
+@keyframes gc-land { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.gc-new .gc-v { animation: gc-land 450ms ease-out both; }
+/* check: each line is a button */
+button.gc-what, button.gc-row { cursor: pointer; }
+button.gc-what:active, button.gc-row:active { opacity: .6; }
+.gc .icon { width: 14px; height: 14px; color: var(--color-text-3); align-self: center; }
+@media (prefers-reduced-motion: reduce) { .gc.gc-enter, .gc-new .gc-v, .gc-now .gc-empty, .gd-thinking .gc-mark { animation: none; } .gd-route { transition: none; } }
+
+
+.gd-go { margin-top: var(--space-5); }
+
+/* done */
+.gd-end { display: grid; row-gap: var(--space-3); margin-top: var(--space-6); }

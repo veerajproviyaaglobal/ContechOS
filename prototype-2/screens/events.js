@@ -1,0 +1,518 @@
+/* ConTech OS prototype: Events.
+   Screens: events, event, event-checkin, event-people, event-state, meeting. REX moved to screens/rex.js (4 Dec 2026). Demo data only. */
+(function () {
+  'use strict';
+
+  Proto.icons(
+    '<symbol id="i-er-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>' +
+    '<symbol id="i-er-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>' +
+    '<symbol id="i-er-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>' +
+    '<symbol id="i-er-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>' +
+    '<symbol id="i-er-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>' +
+    '<symbol id="i-er-calplus" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></symbol>'
+  );
+
+  /* ---------- shared bits ---------- */
+
+  var state = Proto.state.ev || (Proto.state.ev = { checkedIn: true, proposed: null });   /* in since 09:12: he met people at 10:15 and 11:42 */
+
+  var EVENT = {
+    name: 'ConTech Connect Mexico City',
+    dates: '2 to 3 Dec 2026',
+    place: 'Expo Santa Fe, Mexico City',
+    about: 'Two days for the people who build and monitor rail and earthworks in Mexico. Bring a need, meet the companies with field proof for it.'
+  };
+
+  function icon(name) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function img(name, alt) { return '<img alt="' + (alt || '') + '" src="' + Proto.photo(name) + '">'; }
+  function page(cls, html) { return '<div class="app-body er ' + cls + '">' + html + '</div>'; }
+  function sub(title, link) {
+    return '<div class="sub-head"><h2>' + title + '</h2>' + (link || '') + '</div>';
+  }
+  /* ---------- the event moments (Veeraj, 4 Dec 2026; plan and audit in brain/12-events-plan.md) ----------
+     The Events tab shows one event at the moment you are in it: before (get ready), during (check in, your plan,
+     people here, met so far) or after (the recap: follow up, the people you did not meet).
+     One demo clock: Wed 2 Dec 2026, 12:10, day 1 of ConTech Connect. */
+  var NOW = 12 * 60 + 10;
+  var EVENTS = {
+    live: { name: 'ConTech Connect Mexico City', short: 'ConTech Connect', mon: 'Dec', day: '2', moment: 'live',
+      dates: '2 to 3 Dec 2026', hours: '09:00 to 18:00 (CST)', place: 'Expo Santa Fe, Mexico City', photo: 'rail-site', alt: 'A railway construction site',
+      organiser: 'Infra Mexico Network', counts: [['Attendees', '120'], ['Companies', '34'], ['Fit you', '2']],
+      about: 'Two days for the people who build and monitor rail and earthworks in Mexico. Bring a need, meet the companies with field proof for it.' },
+    bajio: { name: 'Infra Week Bajío', short: 'Infra Week Bajío', mon: 'Feb', day: '18', moment: 'soon', days: 78,
+      dates: '18 to 19 Feb 2027', hours: '09:00 to 17:30 (CST)', place: 'Querétaro Centro de Congresos', photo: 'earth-golden', alt: 'Earthmoving at golden hour',
+      organiser: 'Bajío Infrastructure Council', counts: [['Registered', '310'], ['Companies', '72'], ['Fit you', '2']],
+      about: 'The region’s yearly meeting on roads, rail and logistics platforms. The agenda opens on 4 Feb.' },
+    forum: { name: 'Rail Infrastructure Forum', short: 'Rail Infra Forum', mon: 'Nov', day: '18', moment: 'past', where: 'Rail Infrastructure Forum, Monterrey',
+      dates: '18 Nov 2026', hours: '09:00 to 18:00 (CST)', place: 'Cintermex, Monterrey', photo: 'rail-machinery', alt: 'Track machinery on a railway',
+      organiser: 'Rail Mexico', counts: [['Attended', '240'], ['You met', '2'], ['Not met', '1']],
+      about: 'One day on track renewal and earthworks in the north of Mexico.' }
+  };
+  var STRIP = ['live', 'bajio', 'forum'];
+  function sel() { return EVENTS[Proto.state.evSel] ? Proto.state.evSel : 'live'; }
+
+  /* day 1 of the live event: the hall's agenda and your meetings in one list. saved = on your plan */
+  var PLAN = [
+    { id: 'doors', t: 540, title: 'Doors and check-in', where: 'Hall entrance' },
+    { id: 'open', t: 570, title: 'Opening: the state of rail in Mexico', where: 'Main stage · 60 minutes' },
+    { id: 'proof', t: 660, title: 'Field proof: earthworks monitoring on live corridors', where: 'Room B · 45 minutes' },
+    { id: 'lunch', t: 780, title: 'Lunch: the rail operators’ table', where: 'Hall C · 60 minutes' },
+    { id: 'geo', t: 870, title: 'Meet GeoTrack Systems', where: 'Innovation Hall, room B · Diego Ramos', meet: 'geotrack', face: 'surveyor' },
+    { id: 'round', t: 960, title: 'Round table: who pays for a pilot', where: 'Main stage · 60 minutes' }
+  ];
+  var DAY2 = [
+    { id: 'd2brief', t: 540, title: 'Site visit briefing', where: 'Hall entrance · 30 minutes' },
+    { id: 'd2maya', t: 600, title: 'Intro call: railway monitoring', where: 'Video call · Maya Laurent', meet: 'maya', face: 'maya' },
+    { id: 'd2show', t: 690, title: 'Pilot showcase: six weeks, one decision', where: 'Main stage · 45 minutes' },
+    { id: 'd2close', t: 900, title: 'Closing and follow-ups', where: 'Main stage · 30 minutes' }
+  ];
+  function hhmm(t) { return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function until(t) { var m = t - NOW, h = Math.floor(m / 60); return 'in ' + (h ? h + ' h ' : '') + (m % 60 ? m % 60 + ' min' : '').trim(); }
+  function nextUp() { return PLAN.filter(function (s) { return s.t > NOW; })[0]; }
+  Proto.evNext = function () { var n = nextUp(); return n ? { time: hhmm(n.t), title: n.title, meet: n.meet } : null; };   /* Home's live card reads this */
+
+  function photo(e) { return '<figure class="et-photo">' + img(e.photo, e.alt) + '</figure>'; }
+  function dot() { return '<span class="live-dot" aria-hidden="true"></span>'; }
+  function face(photo, name) { return '<span class="avatar">' + (photo ? img(photo, name || '') : (name || '').split(' ').map(function (w) { return w[0]; }).join('')) + '</span>'; }
+
+  /* the strip: every event you are part of, live first, then coming, then past */
+  function strip(on) {
+    return '<div class="et-strip" role="group" aria-label="Your events">' + STRIP.map(function (k) {
+      var e = EVENTS[k], st = e.moment === 'live' ? dot() + 'Live' : e.moment === 'soon' ? 'In ' + e.days + ' days' : fuLabel();
+      return '<button class="et-tile" type="button" data-evsel="' + k + '" aria-pressed="' + (k === on) + '">' +
+        '<span class="et-date"><span>' + e.mon + '</span><b>' + e.day + '</b></span>' +
+        '<span class="et-tile-text"><span class="et-tile-name">' + e.short + '</span><span class="label">' + st + '</span></span></button>';
+    }).join('') + '</div>';
+  }
+  function fuLabel() { var n = followUps(); return n ? n + (n > 1 ? ' follow-ups' : ' follow-up') : 'Past'; }
+  function followUps() { return Proto.contacts ? Proto.contacts.at(EVENTS.forum.where).filter(function (c) { return !(Proto.state.followed || {})[c.key]; }).length : 0; }
+
+  /* the agenda: the event's own list, plain. Your meeting is tagged; a thin line marks now */
+  function agendaRow(s) {
+    return '<li class="et-row' + (s.meet ? ' meet' : '') + '">' +
+      '<span class="et-t">' + hhmm(s.t) + '</span>' +
+      (s.meet
+        ? '<a class="et-what" href="#/meeting" data-go="meeting" data-meet="' + s.meet + '"><span class="label">Your meeting</span><span class="et-title">' + s.title + '</span><span class="cap">' + s.where + '</span></a>' + face(s.face)
+        : '<span class="et-what"><span class="et-title">' + s.title + '</span><span class="cap">' + s.where + '</span></span><span></span>') +
+      '</li>';
+  }
+  function agenda(list, withNow) {
+    var html = '', nowDone = !withNow;
+    list.forEach(function (s) {
+      if (!nowDone && s.t > NOW) { html += '<li class="et-now" aria-label="Now, ' + hhmm(NOW) + '"><span class="et-t">' + hhmm(NOW) + '</span><span class="et-now-line"><span class="label">Now</span></span></li>'; nowDone = true; }
+      html += agendaRow(s);
+    });
+    return '<ol class="et-plan">' + html + '</ol>';
+  }
+
+  function rowLink(go, title, sub, extra) {
+    return '<a class="et-link" href="#/' + go + '" data-go="' + go + '"' + (extra || '') + '><span><span class="et-title">' + title + '</span>' + (sub ? '<span class="cap">' + sub + '</span>' : '') + '</span>' + icon('chevron') + '</a>';
+  }
+
+  /* ---------- the moments ---------- */
+  function liveView(e) {
+    var n = nextUp(), met = Proto.contacts ? Proto.contacts.at(EVENTS.live.name) : [], here = Proto.deck ? Proto.deck.left('event') : [];
+    var block = state.checkedIn
+      ? '<div class="et-block">' +
+          '<p class="et-in">' + icon('check') + '<span>Checked in 09:12</span><a href="#/event-checkin" data-go="event-checkin">Your pass' + icon('chevron') + '</a></p>' +
+          (n ? '<a class="et-next" href="#/' + (n.meet ? 'meeting' : 'event') + '" data-go="' + (n.meet ? 'meeting' : 'event') + '"' + (n.meet ? ' data-meet="' + n.meet + '"' : '') + '>' +
+            '<span class="label">Next · ' + until(n.t) + '</span>' +
+            '<span class="et-next-row"><span class="disp et-next-t">' + hhmm(n.t) + '</span><span class="et-what"><span class="et-title">' + n.title + '</span><span class="cap">' + n.where + '</span></span></span></a>'
+            : '<p class="et-next"><span class="label">That was the last session today</span></p>') +
+          '<button class="btn btn-primary" type="button" data-go="nfc">' + icon('qr') + 'Exchange contacts</button>' +
+        '</div>'
+      : '<div class="et-block">' +
+          '<p class="et-title">You are not checked in</p>' +
+          '<p class="cap">Show your pass at the door, or check in yourself if there is no staff.</p>' +
+          '<button class="btn btn-primary" type="button" data-go="event-checkin">' + icon('qr') + 'Check in</button>' +
+        '</div>';
+    return photo(e) + '<h1 class="disp et-h1">' + e.short.replace(' ', '<br>') + '</h1>' +
+      '<p class="et-sub">' + dot() + '<span>Live · Day 1 of 2 · ' + e.place + '</span></p>' + block +
+      '<div class="sub-head"><h2>Agenda today</h2><span class="cap et-off">' + icon('check') + 'Works offline</span></div>' +
+      agenda(PLAN, true) +
+      '<div class="sub-head"><h2>People here for you <span class="count">' + here.length + '</span></h2></div>' +
+      (here.length
+        ? '<a class="et-people" href="#/event-people" data-go="event-people" data-evdeck="event"><span class="et-faces">' +
+            here.map(function (k) { var f = Proto.FITS[k]; return face(f.photo, f.name); }).join('') + '</span>' +
+            '<span class="et-what"><span class="et-title">' + here.length + (here.length > 1 ? ' people here fit' : ' person here fits') + ' your needs</span><span class="cap">Swipe to ask for a meeting today</span></span>' + icon('chevron') + '</a>'
+        : '<p class="cap et-empty">You have reviewed everyone here who fits your needs.</p>') +
+      '<div class="sub-head"><h2>People you met <span class="count">' + met.length + '</span></h2><a href="#/connections" data-go="connections">All contacts</a></div>' +
+      '<div class="et-met">' + met.map(function (c) {
+        return '<button class="et-person" type="button" data-contact="' + c.key + '">' + face(c.p.photo, c.p.name) +
+          '<span class="et-what"><span class="et-title">' + c.p.name + '</span><span class="cap">' + c.p.company + ' · ' + c.p.when.replace('Today, ', '') + ' · ' + c.p.how + '</span>' +
+          (c.p.note ? '<span class="et-note">' + c.p.note + '</span>' : '<span class="et-note et-note-add">Add a note while you remember</span>') + '</span>' + icon('chevron') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="et-more">' + rowLink('event', 'Event info and full agenda', e.organiser + ' · ' + e.dates) + '</div>';
+  }
+
+  function soonView(e) {
+    var who = Proto.deck ? Proto.deck.left('bajio').length : 0;
+    return photo(e) + '<h1 class="disp et-h1">In ' + e.days + '<br>days.</h1>' +
+      '<p class="et-sub"><span>' + e.dates + ' · ' + e.place + '</span></p>' +
+      '<div class="et-block">' +
+        '<p class="label">Get ready</p>' +
+        '<p class="et-title">' + (who ? who + ' people going fit your needs' : 'You have reviewed everyone going') + '</p>' +
+        '<p class="cap">Ask now, and your meetings are booked before the doors open.</p>' +
+        (who ? '<button class="btn btn-primary" type="button" data-go="event-people" data-evdeck="bajio">' + icon('users') + 'Who to meet there</button>' : '') +
+      '</div>' +
+      '<div class="et-more">' +
+        rowLink('event-checkin', 'Your pass', 'Registered · saved for offline') +
+        rowLink('event', 'Event info', 'Agenda opens 4 Feb · ' + e.organiser) +
+      '</div>';
+  }
+
+  function pastView(e) {
+    var met = Proto.contacts ? Proto.contacts.at(e.where) : [], followed = Proto.state.followed || (Proto.state.followed = {}),
+      notMet = Proto.deck ? Proto.deck.left('forum').length : 0, waiting = met.filter(function (c) { return !followed[c.key]; }).length;
+    var VERB = { lucia: ['Follow up', 'No message yet'], sofia: ['Answer', 'She asked to meet'] };
+    return photo(e) + '<h1 class="disp et-h1">' + met.length + ' people<br>met.</h1>' +
+      '<p class="et-sub"><span>' + e.short + ' · ' + e.dates + ' · Monterrey</span></p>' +
+      '<div class="et-block">' +
+        '<p class="et-title">' + (waiting ? waiting + ' follow-up' + (waiting > 1 ? 's' : '') + ' waiting' : 'Everyone followed up') + '</p>' +
+        '<p class="cap">Two weeks on. Write while they still remember the conversation.</p>' +
+        '<div class="et-follow">' + met.map(function (c, i) {
+          var v = VERB[c.key] || ['Follow up', ''], done = followed[c.key];
+          return '<div class="et-frow">' + face(c.p.photo, c.p.name) +
+            '<button class="et-what" type="button" data-contact="' + c.key + '"><span class="et-title">' + c.p.name + '</span><span class="cap">' + (done ? 'Followed up' : v[1]) + ' · ' + c.p.company + '</span></button>' +
+            (done ? '<span class="et-done">' + icon('check') + '</span>'
+              : '<button class="move-do' + (i === 0 ? ' on' : '') + '" type="button" data-follow="' + c.key + '">' + v[0] + '</button>') + '</div>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="et-more">' +
+        (notMet ? rowLink('event-people', notMet + ' ' + (notMet > 1 ? 'people' : 'person') + ' you did not meet', (notMet > 1 ? 'They fit' : 'Fits') + ' your needs. Swipe to ask for an introduction', ' data-evdeck="forum"') : '') +
+        rowLink('profile-edit', 'Complete your profile', 'Unlocks more matches from this event') +
+        rowLink('event', 'Event info', e.organiser) +
+      '</div>';
+  }
+
+  /* ---------- events (the tab) ---------- */
+  Proto.screen('events', {
+    tab: 'events',
+    render: function () {
+      var k = sel(), e = EVENTS[k];
+      return page('et-home', Proto.header({}) + strip(k) +
+        '<div class="et-moment">' + (k === 'live' ? liveView(e) : k === 'soon' || e.moment === 'soon' ? soonView(e) : pastView(e)) + '</div>');
+    },
+    mount: function (root) {
+      showTile(root);
+      root.addEventListener('click', function (ev) {
+        var t = ev.target.closest('[data-evsel]');
+        if (t) {
+          Proto.state.evSel = t.getAttribute('data-evsel');
+          var e = EVENTS[sel()];
+          root.querySelectorAll('[data-evsel]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+          var box = root.querySelector('.et-moment');
+          box.innerHTML = e.moment === 'live' ? liveView(e) : e.moment === 'soon' ? soonView(e) : pastView(e);
+          box.classList.remove('et-swap'); void box.offsetWidth; box.classList.add('et-swap');
+          t.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+          return;
+        }
+        var dk = ev.target.closest('[data-evdeck]');
+        if (dk) Proto.state.evDeck = dk.getAttribute('data-evdeck');
+        var c = ev.target.closest('[data-contact]');
+        if (c) { Proto.contacts.open(c.getAttribute('data-contact')); return; }
+        var f = ev.target.closest('[data-follow]');
+        if (f) {
+          var key = f.getAttribute('data-follow');
+          if (key === 'sofia') { Proto.state.fit = 'sofia'; Proto.go('fit'); return; }
+          Proto.state.followed[key] = true;
+          Proto.toast('Follow-up sent to ' + f.closest('.et-frow').querySelector('.et-title').textContent.split(' ')[0] + '. It lands in your messages.');
+          root.querySelector('.et-moment').innerHTML = pastView(EVENTS.forum);
+          root.querySelector('[data-evsel="forum"] .label').textContent = fuLabel();
+        }
+      });
+    }
+  });
+  /* the recap has no screen of its own: it is the tab on a past event (Home and notices open it here) */
+  function showTile(root) { var t = root.querySelector('[data-evsel][aria-pressed="true"]'); if (t) t.parentElement.scrollLeft = t.offsetLeft - t.parentElement.offsetLeft - 21; }
+  Proto.screen('event-recap', { tab: 'events', render: function () { Proto.state.evSel = 'forum'; return Proto.screens.events.render(); }, mount: function (r) { return Proto.screens.events.mount(r); } });
+
+  Proto.screen('event-soon', { tab: 'events', render: function () { Proto.state.evSel = 'bajio'; return Proto.screens.events.render(); }, mount: function (r) { return Proto.screens.events.mount(r); } });
+  /* each Figma state has its own address too, so the jump list can open it */
+  ['checkin', 'full', 'cancelled', 'slots'].forEach(function (k) {
+    Proto.screen('event-state-' + k, { tab: null, render: function () { Proto.state.evState = k; return Proto.screens['event-state'].render(); }, mount: function (r) { return Proto.screens['event-state'].mount(r); } });
+  });
+
+  /* ---------- event-people: the swipe stack for one event ---------- */
+  Proto.screen('event-people', {
+    tab: 'events',
+    render: function () {
+      var d = Proto.state.evDeck || 'event';
+      var title = { event: 'People here', bajio: 'Who to meet there', forum: 'You did not meet' }[d];
+      return '<div class="app-body sw-screen fy">' + Proto.header({ back: true, title: title }) + '<div class="sw-live"></div></div>';
+    },
+    mount: function (root) {
+      Proto.deck.mount(root, root.querySelector('.sw-live'), function () { return Proto.state.evDeck || 'event'; },
+        '<button class="btn btn-primary" type="button" data-back>Back to the event' + icon('arrow') + '</button>');
+    }
+  });
+
+  /* ---------- event (info): about, venue, organiser, the full agenda. No repeated actions ---------- */
+  Proto.screen('event', {
+    tab: 'events',
+    render: function () {
+      var k = sel(), e = EVENTS[k];
+      var days = k === 'live' ? [['d1', 'Wed 2 Dec', PLAN], ['d2', 'Thu 3 Dec', DAY2]] : null;
+      return page('ev-detail',
+        Proto.header({ back: true, title: 'Event info' }) +
+        '<figure class="er-bleed">' + img(e.photo, e.alt) + '</figure>' +
+        '<p class="label er-eyebrow">' + (e.moment === 'live' ? 'Live now · Day 1 of 2' : e.moment === 'soon' ? 'Registered · in ' + e.days + ' days' : 'You attended') + '</p>' +
+        '<h2 class="er-title">' + e.name + '</h2>' +
+        '<dl class="er-facts">' +
+          '<div><dt class="label">Date</dt><dd class="data">' + e.dates + '</dd></div>' +
+          '<div><dt class="label">Hours</dt><dd class="data">' + e.hours + '</dd></div>' +
+          '<div class="wide"><dt class="label">Place</dt><dd class="data er-ico">' + icon('pin') + e.place + '</dd></div>' +
+          '<div class="wide"><dt class="label">Organiser</dt><dd class="data">' + e.organiser + '</dd></div>' +
+        '</dl>' +
+        sub('About') + '<p class="er-text">' + e.about + '</p>' +
+        sub('Who is there') +
+        '<dl class="er-facts er-facts-3">' + e.counts.map(function (c) { return '<div><dt class="label">' + c[0] + '</dt><dd class="data">' + c[1] + '</dd></div>'; }).join('') + '</dl>' +
+        sub('Agenda') +
+        (days
+          ? '<div class="chips ev-days" role="group" aria-label="Day">' + days.map(function (d, i) {
+              return '<button class="chip" type="button" data-day="' + d[0] + '" aria-pressed="' + (i === 0) + '">' + d[1] + '</button>'; }).join('') + '</div>' +
+            days.map(function (d, i) { return '<div class="ev-day" data-day-list="' + d[0] + '"' + (i ? ' hidden' : '') + '>' + agenda(d[2], i === 0) + '</div>'; }).join('')
+          : '<p class="cap ev-days">' + (e.moment === 'soon' ? 'The agenda opens on 4 Feb. You will get a notice.' : 'This event is over. Its talks are in REX when the speakers share them.') + '</p>') +
+        '<div class="er-actions"><button class="btn btn-primary" type="button" data-go="event-people" data-evdeck="' + { live: 'event', bajio: 'bajio', forum: 'forum' }[k] + '">' +
+          icon('users') + { live: 'People here for you', bajio: 'Who to meet there', forum: 'People you did not meet' }[k] + '</button></div>'
+      );
+    },
+    mount: function (root) {
+      /* opened from Home's Agenda button: start at the agenda (the screen keeps its back button) */
+      if (Proto.state.evAgenda) {
+        Proto.state.evAgenda = false;
+        var days = root.querySelector('.ev-days'), sc = days.parentElement;
+        while (sc && !(sc.scrollHeight > sc.clientHeight + 5 && getComputedStyle(sc).overflowY !== 'visible')) sc = sc.parentElement;
+        if (sc) sc.scrollTop = days.previousElementSibling.offsetTop - 13;
+      }
+      root.addEventListener('click', function (e) {
+        var dk = e.target.closest('[data-evdeck]');
+        if (dk) Proto.state.evDeck = dk.getAttribute('data-evdeck');
+        var chip = e.target.closest('.ev-days .chip');
+        if (chip) {
+          root.querySelectorAll('.ev-days .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+          root.querySelectorAll('[data-day-list]').forEach(function (l) { l.hidden = l.getAttribute('data-day-list') !== chip.getAttribute('data-day'); });
+        }
+      });
+    }
+  });
+
+  /* ---------- event-checkin: your pass. The pass is the check-in: staff scan it, or you check in yourself ---------- */
+  // A believable 29 x 29 code: three finder squares, timing lines, one alignment square, seeded fill.
+  function qr() {
+    var n = 29, seed = 20261202, d = '';
+    function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+    function finder(x, y, ox, oy) {
+      var dx = x - ox, dy = y - oy;
+      if (dx < -1 || dx > 7 || dy < -1 || dy > 7) return null;
+      if (dx < 0 || dx > 6 || dy < 0 || dy > 6) return false;
+      return dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx > 1 && dx < 5 && dy > 1 && dy < 5);
+    }
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        var on = finder(x, y, 0, 0);
+        if (on === null) on = finder(x, y, n - 7, 0);
+        if (on === null) on = finder(x, y, 0, n - 7);
+        if (on === null) {
+          var ax = Math.abs(x - 22), ay = Math.abs(y - 22);
+          if (ax <= 2 && ay <= 2) on = Math.max(ax, ay) !== 1;
+          else if (x === 6 || y === 6) on = (x + y) % 2 === 0;
+          else on = rnd() < 0.48;
+        }
+        if (on) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+      }
+    }
+    return '<svg class="ev-qr" viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" role="img" aria-label="Your ticket code"><path d="' + d + '"/></svg>';
+  }
+
+  Proto.screen('event-checkin', {
+    tab: null,
+    render: function () {
+      var k = sel(), e = EVENTS[k];
+      return page('ev-ticket-page',
+        Proto.header({ back: true, title: 'Your pass' }) +
+        '<article class="card ev-ticket">' +
+          '<header class="ev-ticket-head"><p class="label">' + (e.moment === 'live' ? 'Pass · Day 1 of 2' : e.moment === 'soon' ? 'Pass · opens ' + e.dates.split(' to ')[0] : 'Pass · used') + '</p>' +
+            '<h2 class="er-title">' + e.name + '</h2>' +
+            '<p class="cap">' + e.dates + ' · ' + e.place + '</p></header>' +
+          '<div class="ev-qr-box">' + qr() + '</div>' +
+          '<footer class="ev-ticket-foot">' +
+            '<p class="et-attendee">John Carter</p>' +
+            '<p class="cap">Project director · MetroBuild</p>' +
+            '<p class="cap et-off">' + icon('check') + 'Saved for offline. Works without signal.</p>' +
+          '</footer>' +
+        '</article>' +
+        '<div class="ev-checkin-action" aria-live="polite">' + checkinAction(k) + '</div>'
+      );
+    },
+    mount: function (root) {
+      var box = root.querySelector('.ev-checkin-action');
+      box.addEventListener('click', function (e) {
+        var st = e.target.closest('[data-state]');
+        if (st) { Proto.state.evState = st.getAttribute('data-state'); return; }   /* the shell's data-go then opens it */
+        if (!e.target.closest('[data-checkin]')) return;
+        state.checkedIn = true;
+        box.innerHTML = checkinAction(sel());
+      });
+    }
+  });
+
+  function checkinAction(k) {
+    if (k !== 'live') return '<p class="cap ev-hint">' + (k === 'bajio' ? 'Show this at the door on 18 Feb. Staff scan it and you are in.' : 'This pass was used on 18 Nov.') + '</p>' +
+      '<button class="btn btn-primary" type="button" data-go="events">Back to the event' + icon('arrow') + '</button>';
+    return state.checkedIn
+      ? '<p class="ev-done er-in"><span class="er-ok">' + icon('check') + '</span><span><span class="data">Checked in at 09:12</span>' +
+        '<span class="cap">Show this code if staff ask for it.</span></span></p>' +
+        '<button class="btn btn-primary er-in" type="button" data-go="events">Back to the event' + icon('arrow') + '</button>'
+      : '<p class="cap ev-hint">Show this at the door: staff scan it and you are in. No staff at the door? Check in yourself.</p>' +
+        '<button class="btn btn-primary" type="button" data-checkin>Check in myself</button>' +
+        '<button class="go et-problem" type="button" data-go="event-state" data-state="checkin">Check-in did not work?</button>';
+  }
+
+  /* ---------- event-state: the Figma states, each a real screen ---------- */
+  var STATES = {
+    checkin: { icon: 'alert', tone: 'warn', title: 'Check-in not recorded',
+      text: 'We could not confirm your attendance at ConTech Connect. Your registration is still valid. Try again, or show your pass to event staff.',
+      a: ['View pass', 'event-checkin'], b: ['Retry check-in', 'retry'] },
+    full: { icon: 'users', tone: 'info', title: 'This event is full',
+      text: 'Rail Week Monterrey on 12 Mar has reached capacity. No place has been reserved for you.',
+      a: ['Back to events', 'events'], b: ['Join the waiting list', 'wait'] },
+    cancelled: { icon: 'calendar', tone: 'info', title: 'Event cancelled',
+      text: 'Pilot Day Guadalajara on 20 Jan was cancelled by the organiser. Your two meetings there are cancelled and the people were told.',
+      a: null, b: ['Back to events', 'events'] },
+    slots: { icon: 'calendar', tone: 'info', title: 'No shared times',
+      text: 'You and Maya have no free time in common this week. Your current meeting stays booked.',
+      a: ['Message Maya', 'message'], b: ['Choose another week', 'back'] }
+  };
+  Proto.screen('event-state', {
+    tab: null,
+    render: function () {
+      var s = STATES[Proto.state.evState] || STATES.checkin;
+      return page('et-state', Proto.header({ back: true, title: '' }) +
+        '<div class="et-state-box er-in"><span class="et-state-ic et-' + s.tone + '">' + icon(s.icon) + '</span>' +
+          '<h1 class="et-state-h">' + s.title + '</h1><p class="er-text">' + s.text + '</p></div>' +
+        '<div class="er-actions et-state-do">' +
+          (s.a ? '<button class="btn btn-secondary" type="button" data-do="' + s.a[1] + '">' + s.a[0] + '</button>' : '') +
+          '<button class="btn btn-primary" type="button" data-do="' + s.b[1] + '">' + s.b[0] + '</button></div>');
+    },
+    mount: function (root) {
+      root.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-do]');
+        if (!b) return;
+        var d = b.getAttribute('data-do');
+        if (d === 'retry') { state.checkedIn = true; Proto.state.evSel = 'live'; Proto.toast('You are checked in'); Proto.go('events'); }
+        else if (d === 'wait') { Proto.toast('You are on the waiting list. We will tell you if a place opens.'); Proto.go('events'); }
+        else if (d === 'message') { Proto.contacts.open('maya'); }
+        else if (d === 'back') { Proto.state.meetPick = true; Proto.back(); }   /* the times open again */
+        else Proto.go(d);
+      });
+    }
+  });
+
+  /* ---------- meeting ---------- */
+
+  var TIMES = ['Tomorrow, 11:30 AM', 'Tomorrow, 3:30 PM', 'Fri 4 Dec, 10:00 AM'];
+
+  /* the meeting screen shows one of two meetings: Proto.state.meet = 'maya' (default) or 'geotrack' */
+  var MEETS = {
+    maya: { kind: 'Intro call', title: 'Railway monitoring', photo: 'maya', alt: 'Maya Laurent on site, in an orange hard hat',
+      name: 'Maya Laurent', role: 'Solutions director · InfraVision AI', fit: 'infravision', first: 'Maya',
+      when: 'Tomorrow, 10:00 AM (CST)', how: ['er-video', 'Video call'], join: 'The link to join opens here 10 minutes before the call.',
+      agenda: ['Your earthworks monitoring need on the Mexico corridor.', 'Where InfraVision AI analytics fit, and who the local partner could be.'] },
+    geotrack: { kind: 'In person', title: 'Meet GeoTrack Systems', photo: 'surveyor', alt: 'Diego Ramos at a total station',
+      name: 'Diego Ramos', role: 'Deployment lead · GeoTrack Systems', fit: 'geotrack', first: 'Diego',
+      when: 'Today, 14:30 (CST)', how: ['pin', 'Innovation Hall, room B'], join: 'At the event. Your pass opens the hall.',
+      agenda: ['Their Querétaro rail corridor results: 42% less survey time per km.', 'Offline sync on remote sections: can it work on your line?'] }
+  };
+  function meet() { return MEETS[Proto.state.meet] || MEETS.maya; }
+
+  function proposedLine() {
+    return state.proposed
+      ? '<p class="cap er-in">New time proposed: ' + state.proposed + ' (CST). Your original time stays booked until ' + meet().first + ' accepts.</p>'
+      : '';
+  }
+
+  Proto.screen('meeting', {
+    tab: 'events',
+    render: function () {
+      var m = meet();
+      return page('ev-meeting',
+        Proto.header({ back: true, title: 'Meeting' }) +
+        '<p class="label er-eyebrow er-first">' + m.kind + '</p>' +
+        '<h2 class="er-title">' + m.title + '</h2>' +
+        '<button class="ev-who" type="button" data-fit="' + m.fit + '">' +
+          '<span class="thumb ev-face">' + img(m.photo, m.alt) + '</span>' +
+          '<span class="ev-what"><span class="label">With</span><span class="ev-title">' + m.name + '</span>' +
+          '<span class="cap">' + m.role + '</span></span>' + icon('chevron') +
+        '</button>' +
+        '<dl class="er-facts">' +
+          '<div class="wide"><dt class="label">When</dt><dd class="data">' + m.when + '</dd><dd class="ev-proposed" aria-live="polite">' + proposedLine() + '</dd></div>' +
+          '<div><dt class="label">Length</dt><dd class="data">30 minutes</dd></div>' +
+          '<div><dt class="label">' + (m.how[0] === 'pin' ? 'Where' : 'How') + '</dt><dd class="data er-ico">' + icon(m.how[0]) + m.how[1] + '</dd></div>' +
+        '</dl>' +
+        '<div class="er-actions">' +
+          '<button class="btn btn-primary" type="button" data-cal>' + icon('er-calplus') + 'Add to calendar</button>' +
+          '<button class="btn btn-secondary" type="button" data-resched aria-expanded="false">Reschedule</button>' +
+        '</div>' +
+        '<p class="cap ev-join">' + m.join + '</p>' +
+        '<div class="ev-resched" hidden>' +
+          '<p class="label">Pick a new time (CST)</p>' +
+          '<div class="chips ev-times" role="group" aria-label="New time">' +
+            TIMES.map(function (t) { return '<button class="chip" type="button" aria-pressed="false">' + t + '</button>'; }).join('') +
+          '</div>' +
+          '<button class="go et-problem" type="button" data-none>None of these work</button>' +
+          '<div class="er-actions">' +
+            '<button class="btn btn-dark" type="button" data-send disabled>Send new time</button>' +
+            '<button class="btn btn-secondary" type="button" data-keep>Keep current time</button>' +
+          '</div>' +
+        '</div>' +
+
+        sub('Agenda') +
+        '<ol class="ev-agenda">' +
+          m.agenda.map(function (a, i) { return '<li><span class="label">0' + (i + 1) + '</span><span>' + a + '</span></li>'; }).join('') +
+        '</ol>' +
+
+        sub('About this need') +
+        '<div class="card single">' +
+          '<button class="rowitem" type="button" data-go="matches"><span class="thumb">' + img('rail-workers', '') + '</span>' +
+            '<span class="ev-what"><span class="ev-title">Smarter railway monitoring</span><span class="cap">Mexico · Field operations</span></span>' + icon('chevron') + '</button>' +
+        '</div>'
+      );
+    },
+    mount: function (root) {
+      var panel = root.querySelector('.ev-resched');
+      var toggle = root.querySelector('[data-resched]');
+      var send = root.querySelector('[data-send]');
+      var picked = null;
+      function open(on) {
+        panel.hidden = !on;
+        toggle.setAttribute('aria-expanded', String(on));
+        if (on) panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      if (Proto.state.meetPick) { Proto.state.meetPick = false; panel.hidden = false; toggle.setAttribute('aria-expanded', 'true'); }
+      root.addEventListener('click', function (e) {
+        var who = e.target.closest('[data-fit]');
+        if (who) { Proto.state.fit = who.getAttribute('data-fit'); Proto.go('fit'); return; }
+        if (e.target.closest('[data-none]')) { Proto.state.evState = 'slots'; Proto.go('event-state'); return; }
+        var chip = e.target.closest('.ev-times .chip');
+        if (chip) {
+          picked = chip.textContent;
+          root.querySelectorAll('.ev-times .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+          send.disabled = false;
+        } else if (e.target.closest('[data-cal]')) {
+          Proto.toast('Added to your calendar');
+        } else if (e.target.closest('[data-resched]')) {
+          open(panel.hidden);
+        } else if (e.target.closest('[data-keep]')) {
+          open(false);
+        } else if (e.target.closest('[data-send]') && picked) {
+          state.proposed = picked;
+          root.querySelector('.ev-proposed').innerHTML = proposedLine();
+          open(false);
+          Proto.toast('New time sent to ' + meet().first);
+        }
+      });
+    }
+  });
+
+})();
