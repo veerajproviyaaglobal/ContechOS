@@ -20,6 +20,8 @@
 | `brain/` | The project brain: 11 numbered files (`00` to `10`), start at `00-START-HERE.md` |
 | `design/inspo/` | Design inspiration Veeraj collects |
 | `design/brand-board/` | The one-page brand board |
+| `design/brand-spec/` | The locked identity as pictures, one per part |
+| `design/figma-reference/` | Screenshots of the client's Figma screens: layout only |
 | `design/brand-preview/` | Preview sheets of the brand screens |
 | `prototype/` | The web prototype for the founders' meeting |
 | `apps/`, `packages/` | Not created yet: the real product goes here once P1 is decided (plan in `README.md`) |

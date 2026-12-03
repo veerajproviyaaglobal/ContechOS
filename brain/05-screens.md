@@ -3,6 +3,7 @@
 **File:** `Contech (Copy)`, page "ui screen" (node `76:602`), figma.com/design/wB28B7bSfaUS8A0OG1rGBh
 **Read:** 2 Dec 2026. **102 frames** in 18 sections plus 4 loose screens. Phone frames are 390 or 402 px wide.
 **What was read:** names, ids and structure of every frame. **Not** the pixels of each screen. The November session looked closely at about 15 screens.
+**Screenshots:** 12 pictures of key screens and whole sections, taken 2 Dec 2026, are in `design/figma-reference/`. Layout reference only: the look comes from the brand.
 
 ## What this skeleton is
 

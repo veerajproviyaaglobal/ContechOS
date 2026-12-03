@@ -115,6 +115,7 @@ From the founders' base ([09](09-founders-brand-base.md)): calm, plain, confiden
 - The approved brand sheet and screens (with the working values): design job `2026-12-02-contechos-brand`, file `a.html`, on Veeraj's Mac.
 - The prototype for the founders: `prototype/` in this project. Its `css/brand.css` carries these tokens.
 - The one-page brand board: `design/brand-board/`.
+- Pictures of the locked identity, one sheet per part (logo, mark, type, system, sign-in, home, need, match): `design/brand-spec/`.
 
 ## Differences from the founders' written direction (show them early)
 

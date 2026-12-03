@@ -23,15 +23,17 @@
 
 ```
 ContechOS/
-├── brain/             the source of truth: concept, product, architecture, brand, decisions
-│   └── source/        the founders' original documents, never edited
+├── brain/                the source of truth: concept, product, architecture, brand, decisions
+│   └── source/           the founders' original documents, never edited
 ├── design/
-│   ├── brand-board/   the one-page brand board (HTML, PDF, PNG)
-│   ├── brand-preview/ preview sheets of the brand on real screens
-│   └── inspo/         design inspiration pictures
-├── prototype/         the founders' web prototype (plain HTML, CSS, JS)
-├── README.md          this page
-└── CONTRIBUTING.md    how we work: branches, commits, pull requests
+│   ├── brand-board/      the one-page brand board (HTML, PDF, PNG)
+│   ├── brand-spec/       the locked identity, one picture per part: logo, mark, type, system, screens
+│   ├── brand-preview/    preview sheets of the brand on real screens
+│   ├── figma-reference/  screenshots of the client's Figma file: layout reference only
+│   └── inspo/            design inspiration pictures
+├── prototype/            the founders' web prototype (plain HTML, CSS, JS)
+├── README.md             this page
+└── CONTRIBUTING.md       how we work: branches, commits, pull requests
 ```
 
 ## Open the prototype
