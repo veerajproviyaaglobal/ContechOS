@@ -28,6 +28,7 @@ The project's own terms, A to Z.
 | **Introduction** | A brokered link, through a mutual contact or the platform |
 | **Isotype** | The symbol part of a logo, without the name. The founders call theirs the "Orbital/Fibonacci Isotype" |
 | **Midnight** | The colour scheme Veeraj chose on 2 Dec 2026: near-black navy page, bone text, ember orange for action. Values in `04-brand.md` |
+| **Move** | One thing waiting on the user to act (pick a time, answer, review, reply…). "Ready to move" is the list of them. Rules in `02-product.md` |
 | **Mutual opportunity** | A match where each side needs something the other offers |
 | **Need** | A problem a user wants solved, written in plain words |
 | **NFC** | Tap-to-exchange between a phone and a tag or phone. Under test |

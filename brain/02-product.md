@@ -10,8 +10,8 @@ Sources: `source/01-product-brief.md`, `source/02-technical-architecture-v0.2.md
 | 2 | **Search and add** | One search for people, companies, capabilities, needs, knowledge; connect directly | Core |
 | 3 | **Connect** | Profiles, connections, introductions, network, messaging | Core |
 | 4 | **Opportunities** | Simple pipeline | Core, simple |
-| 5 | **Event Mode** | Agenda, QR exchange (NFC under test), quick signup, meetings, post-event follow-up | Core |
-| 6 | **Knowledge** | Curated REX and webinar library, read-only, plus Silver REX | Core |
+| 5 | **Event Mode** | Agenda, QR exchange (NFC under test), quick signup, meetings, post-event follow-up. The Events tab changes with the moment: before (get ready), during (your plan, people here, met so far), after (the recap). See `12-events-plan.md` | Core |
+| 6 | **Knowledge** | Curated REX and webinar library, plus Silver REX. In the app the REX tab is a proof desk: results waiting for you to confirm, your own proof and where it stands, then the library (`14-rex-plan.md`) | Core |
 | 7 | **Pilot Management** | Charter, KPIs, check-ins, outcome | Private beta, behind a flag |
 | 8 | **Settings** | MFA, teams, language, privacy, notifications | Core |
 | 9 | **Billing** | Entitlements only; invoicing by hand | Minimal |
@@ -86,6 +86,33 @@ Each status defines who owns it and **what the user can do next**. Every screen 
 | **Pilot** | charter_draft → charter_signed → setup → field_testing → data_collection → evaluation → decision |
 | **REX** | auto_draft → provider_edit → client_validation → published (proof level) / disputed |
 | **Profile claim** | unclaimed (imported) → claim requested → claimed → verified org / disputed / suspended |
+
+## Moves: what waits on you (Veeraj, 4 Dec 2026)
+
+A **move** is one thing waiting on the user to act, from any of their needs, introductions, meetings or events. **"Ready to move"** (the founders' words) is the list of them. Moves are not notifications: the bell shows everything that happened; moves show only what needs the user.
+
+| Something happens | The move (its one verb) | It goes away when |
+|---|---|---|
+| An introduction is accepted | **Pick a time** | The meeting is booked |
+| Someone asks to meet you | **Answer** (accept or decline) | You answer |
+| A meeting is today | **Open** (where, when, agenda) | The meeting is over |
+| A meeting just ended | **Log it**: pilot, follow up or not a fit | You answer |
+| New matches for a need | **Review** | You have looked |
+| A message waits for your reply | **Reply** | You reply |
+| The AI drafted your need | **Confirm** | You confirm |
+| A need is idle for 30 days | **Still need it?** | You answer |
+| A pilot finished | **Add proof** (REX) | You add it or skip |
+| You are at an event | **Check in** | You check in |
+
+**Rules**
+
+1. **Order:** anything with a time today first, then people waiting on you, then new information. Inside a group, the oldest first.
+2. **Home shows the top 3** and the full count ("Ready to move 6 · See all"). Fewer choices, faster decisions (Hick's law).
+3. **See all** opens the Moves list: same order, no group headings, shown as a **list, not tiles**: four fixed columns on every row, so they line up: the **when** (big time, Today / Waiting / New under it), the face, what it is, and the verb as a button of one fixed width; rows centred, spacing instead of lines; the first verb filled (Veeraj, 4 Dec 2026).
+4. **Each move reads as one line plus one verb**, so the user knows what tapping it will do. No numbers: moves are not steps in a sequence.
+5. **Shown as a bento** (Veeraj's pick B, round 2, 4 Dec 2026): soft white tiles, no lines. The top move is the **wide tile** with the filled verb; the next sit **two to a row** (face and when label on top, title, kind, verb at the bottom); an odd last one goes wide. Verbs always sit on the tile's edge.
+6. **Done means gone.** A move leaves the list the moment its condition is met. "Later" hides it until tomorrow.
+7. **Nothing waits** → Home shows "All caught up." with the founders' tagline.
 
 ## How a match is shown
 
