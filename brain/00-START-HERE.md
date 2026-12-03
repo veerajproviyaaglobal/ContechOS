@@ -26,6 +26,10 @@
 | 9 | [09-founders-brand-base.md](09-founders-brand-base.md) | **The base for all design:** the founders' story, values, voice, the Fibonacci symbol, their colours, and how the chosen scheme (Midnight) sits on them |
 
 | 10 | [10-veeraj-vision.md](10-veeraj-vision.md) | **Veeraj's design vision:** the logo base, the type, the feel, his 15 reference pictures read one by one |
+| 11 | [11-ux-plan.md](11-ux-plan.md) | **UX plan for prototype 2** (draft, 3 Dec 2026): the audit, the main actions, nav options, each top screen's one job, build order |
+| 12 | [12-events-plan.md](12-events-plan.md) | **Events plan** (built 4 Dec 2026): the Events tab as an event, not a planner |
+| 13 | [13-create-plan.md](13-create-plan.md) | **The + guided flow** (built 4 Dec 2026): the card builds itself |
+| 14 | [14-rex-plan.md](14-rex-plan.md) | **REX analysis** (4 Dec 2026): what field proof is for, the science, how to show it, decisions R1 to R6 |
 
 **Doing design work? Read 10, then 9, then 4.**
 

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContechOS · routes and design hotspots</title>
+<style>
+@font-face { font-family: "Roboto Flex"; font-weight: 700; src: url(../../prototype/assets/fonts/roboto-flex-display-latin.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400 600; src: url(../../prototype/assets/fonts/instrument-sans-latin.woff2) format("woff2"); }
+:root { --navy:#0E1A3E; --cream:#F6F3EC; --grey:#4A5363; --line:#DCD7CB; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--cream); color: var(--navy); font: 16px/1.5 "Instrument Sans", system-ui, sans-serif; padding: 56px 48px 96px; }
+h1, h2, h3 { font-family: "Roboto Flex", system-ui, sans-serif; font-weight: 700; font-stretch: 85%; letter-spacing: -0.01em; }
+h1 { font-size: 48px; line-height: 1.05; }
+.lead { color: var(--grey); margin-top: 10px; max-width: 760px; }
+h2 { font-size: 30px; margin: 56px 0 6px; }
+.sub { color: var(--grey); margin-bottom: 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px; }
+.card { display: flex; flex-direction: column; gap: 12px; }
+.num { font-family: "Roboto Flex", system-ui, sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0.06em; color: var(--grey); }
+h3 { font-size: 22px; line-height: 1.15; }
+.what { color: var(--grey); font-size: 15px; min-height: 45px; }
+.shot { width: 100%; aspect-ratio: 402 / 874; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(14,26,62,.06), 0 8px 24px rgba(14,26,62,.06); }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.shot.card-shot { aspect-ratio: auto; }
+.shot.card-shot img { height: auto; }
+.shot.none { display: grid; place-items: center; text-align: center; padding: 24px; background: transparent; border: 2px dashed #CFC9BE; box-shadow: none; color: var(--grey); font-size: 15px; }
+.shot.none b { display: block; color: var(--navy); font-size: 17px; margin-bottom: 6px; }
+.src { font-size: 13px; color: var(--grey); }
+</style>
+</head>
+<body>
+<h1>ContechOS: routes and design hotspots</h1>
+<p class="lead">One screen per point, taken from the client's Figma (layout only: the look gets redone in our brand). A dashed box means Figma has no screen for that point yet, so it's a blank page for your ideas.</p>
+
+<h2>Main routes</h2>
+<p class="sub">The places a user can go in the app.</p>
+<div class="grid">
+  <div class="card"><span class="num">ROUTE 1</span><h3>Entry</h3><p class="what">Sign in or sign up. Event-day signup has to take 30–60 seconds.</p><div class="shot"><img src="img/login.png" alt="Login screen"></div><span class="src">Figma: LOGIN</span></div>
+  <div class="card"><span class="num">ROUTE 2</span><h3>Home</h3><p class="what">The hub: your active need, next actions, meetings.</p><div class="shot"><img src="img/home.png" alt="Home screen"></div><span class="src">Figma: home</span></div>
+  <div class="card"><span class="num">ROUTE 3</span><h3>Discover (need flow)</h3><p class="what">The heart of the app: describe a need, get matches, get introduced.</p><div class="shot"><img src="img/create-need.png" alt="Create need screen"></div><span class="src">Figma: Core · Create Need (low-res copy)</span></div>
+  <div class="card"><span class="num">ROUTE 4</span><h3>Search and add</h3><p class="what">One search for people, companies, capabilities, needs and REX.</p><div class="shot"><img src="img/search.png" alt="Search screen"></div><span class="src">Figma: Home · Global search</span></div>
+  <div class="card"><span class="num">ROUTE 5</span><h3>Network</h3><p class="what">Meet people, connect, chat, ask for introductions.</p><div class="shot"><img src="img/networking-match.png" alt="Networking match screen"></div><span class="src">Figma: Match (Networking)</span></div>
+  <div class="card"><span class="num">ROUTE 6</span><h3>Events</h3><p class="what">Event home, agenda, meetings, check-in.</p><div class="shot"><img src="img/create-event.png" alt="Create event screen"></div><span class="src">Figma: Events · Create event</span></div>
+  <div class="card"><span class="num">ROUTE 7</span><h3>Knowledge / REX</h3><p class="what">Proof of what worked on real sites: field cases, evidence.</p><div class="shot"><img src="img/attach-evidence.png" alt="Attach evidence screen"></div><span class="src">Figma: Capabilities · Evidence upload</span></div>
+  <div class="card"><span class="num">ROUTE 8</span><h3>Opportunities → Pilots</h3><p class="what">A meeting becomes an opportunity, then a pilot, then a field case.</p><div class="shot none"><div><b>No screenshot saved</b>Figma has it: Opportunities · Pipeline</div></div><span class="src">&nbsp;</span></div>
+  <div class="card"><span class="num">ROUTE 9</span><h3>Profile and Settings</h3><p class="what">Your profile, company, team, privacy, language.</p><div class="shot"><img src="img/edit-profile.png" alt="Edit profile screen"></div><span class="src">Figma: Profiles · Edit person</span></div>
+</div>
+
+<h2>Design hotspots</h2>
+<p class="sub">Where your creativity shows most. These are the moments people remember.</p>
+<div class="grid">
+  <div class="card"><span class="num">HOTSPOT 1</span><h3>NFC / QR tap</h3><p class="what">Two phones touch, a handshake plays, the card flies in.</p><div class="shot none"><div><b>No screenshot saved</b>Figma has a 12-screen NFC flow (NFC · 03 Connecting)</div></div><span class="src">&nbsp;</span></div>
+  <div class="card"><span class="num">HOTSPOT 2</span><h3>AI need box</h3><p class="what">Speak or type one sentence; it splits into chips live.</p><div class="shot"><img src="img/ai-need-box.png" alt="Need input screen"></div><span class="src">Figma: Needs · Home</span></div>
+  <div class="card"><span class="num">HOTSPOT 3</span><h3>Match cards</h3><p class="what">Label (Strong / Good / Exploratory) plus one plain reason. Never a %.</p><div class="shot"><img src="img/match-cards.png" alt="Discover matches screen"></div><span class="src">Figma: Core · Discover Matches</span></div>
+  <div class="card"><span class="num">HOTSPOT 4</span><h3>Evidence view</h3><p class="what">Why it fits, and the proof: client-confirmed badges, deployments.</p><div class="shot"><img src="img/match-evidence.png" alt="Match and evidence screen"></div><span class="src">Figma: Core · Match &amp; Evidence (low-res copy)</span></div>
+  <div class="card"><span class="num">HOTSPOT 5</span><h3>Profile unlock</h3><p class="what">First use: give a little, unlock more. "Give to receive".</p><div class="shot"><img src="img/profile-unlock.png" alt="First-use dashboard"></div><span class="src">Figma: Home · First-use dashboard</span></div>
+  <div class="card"><span class="num">HOTSPOT 6</span><h3>Event ticket / pass</h3><p class="what">A wallet-style pass with QR; check-in at the door.</p><div class="shot"><img src="img/event-checkin.png" alt="Event check-in screen"></div><span class="src">Figma: Events · Check-in</span></div>
+  <div class="card"><span class="num">HOTSPOT 7</span><h3>After-event recap</h3><p class="what">"You made 12 connections" as a story, then the unlock prompt.</p><div class="shot none"><div><b>Not in Figma at all</b>A blank page: yours to invent</div></div><span class="src">&nbsp;</span></div>
+  <div class="card"><span class="num">HOTSPOT 8</span><h3>Pipeline and pilot progress</h3><p class="what">Stage tracker, KPIs, milestones.</p><div class="shot none"><div><b>No screenshot saved</b>Figma has it: Opportunities · Pipeline, Pilots · Milestones</div></div><span class="src">&nbsp;</span></div>
+  <div class="card"><span class="num">HOTSPOT 9</span><h3>Empty and no-match states</h3><p class="what">Never a dead end: every empty screen points somewhere.</p><div class="shot card-shot"><img src="img/empty-state.png" alt="No results found card"></div><span class="src">Figma: Search / States</span></div>
+  <div class="card"><span class="num">HOTSPOT 10</span><h3>Onboarding</h3><p class="what">Tap, don't type: chips and one-tap choices, always saying why.</p><div class="shot"><img src="img/sign-in.png" alt="Sign in screen"></div><span class="src">Figma: Sign in (one of 4 variants)</span></div>
+</div>
+</body>
+</html>
