@@ -108,6 +108,12 @@
   ];
 
   function icon(name) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  /* the bell, on every screen with a header bar, with the unread number from js/social.js (4 Dec 2026) */
+  function bell() {
+    var n = Proto.unread ? Proto.unread() : 0;
+    return '<button class="bell" type="button" data-go="notifications" aria-label="Notifications' + (n ? ', ' + n + ' new' : '') + '">' +
+      icon('bell') + (Proto.bellBadge ? Proto.bellBadge() : '') + '</button>';
+  }
 
   /* Nav icons: one family on a 24 grid; .solid fills on the tab you are on, .cut is drawn in the pill's navy. */
   var NAV_ICONS = {
@@ -276,7 +282,7 @@
       opts = opts || {};
       if (opts.back) {
         return '<header class="bar bar-sub"><button class="bar-back" type="button" data-back aria-label="Back">' + icon('chevron-left') +
-          '</button><h1 class="bar-title">' + (opts.title || '') + '</h1></header>';
+          '</button><h1 class="bar-title">' + (opts.title || '') + '</h1>' + bell() + '</header>';
       }
       return '<header class="bar">' +
         /* the tap button: NFC / QR contact swap, one tap from every top screen. Paths inline so each wave can light in turn */
@@ -284,7 +290,7 @@
         '<svg class="icon tap-waves" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="12" x="2" y="6" rx="1.5"/>' +
         '<path d="M13 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M16.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M19.91 4.1a15.91 15.91 0 0 1 0 15.8"/></svg></button>' +
         '<span class="bar-tools">' +
-        '<button class="bell" type="button" data-go="notifications" aria-label="Notifications">' + icon('bell') + '</button>' +
+        bell() +
         '<button class="avatar" type="button" data-go="profile" aria-label="John, your profile">J</button>' +
         '</span></header>';
     },

@@ -1,0 +1,35 @@
+/* ConTech OS prototype: the social layer (4 Dec 2026). The bell count, the in-app pop-up.
+   Brand: no orange here; the pop-up is navy with bone text, its main button bone on navy. */
+
+/* ---------- the bell: on every screen with a header bar, with a small unread number ---------- */
+.bell { position: relative; }
+.bar-sub .bell { margin-left: auto; margin-right: calc(var(--space-3) * -1); flex: none; }
+.bell-n { position: absolute; top: 7px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px;
+  border-radius: 8px; background: var(--color-text); color: var(--color-page); box-shadow: 0 0 0 2px var(--color-page);
+  font-size: 10px; font-weight: var(--weight-strong); line-height: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* ---------- the pop-up: slides down from under the status bar ---------- */
+.pop { position: absolute; left: var(--space-3); right: var(--space-3); top: 52px; z-index: 40;
+  padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-dark-panel); color: var(--color-dark-text);
+  box-shadow: 0 12px 32px rgba(14, 26, 62, .28); opacity: 0; transform: translateY(-16px); pointer-events: none;
+  transition: opacity var(--motion-screen) ease-out, transform var(--motion-screen) cubic-bezier(.16, 1, .3, 1); }
+/* the pop-up sits outside .screen, so it brings its own font and button reset */
+.pop { font-family: var(--font-text); -webkit-font-smoothing: antialiased; }
+:where(.pop) button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 0; }
+.pop.show { opacity: 1; transform: none; pointer-events: auto; }
+.pop-main { display: flex; align-items: center; gap: var(--space-3); cursor: pointer; }
+.pop .avatar, .pop .note-icon { flex: none; width: 40px; height: 40px; }
+.pop .avatar { border-radius: 50%; overflow: hidden; }
+.pop .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.pop .note-icon { background: rgba(237, 232, 222, .12); color: var(--color-dark-text); }
+.pop-what { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pop-title { font-size: var(--type-body); font-weight: var(--weight-strong); line-height: 1.3; }
+.pop-meta { font-size: var(--type-caption); color: var(--color-dark-text-2); line-height: 1.35; }
+.pop-x { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--radius-control);
+  color: var(--color-dark-text-2); margin: calc(var(--space-2) * -1) calc(var(--space-1) * -1) 0 0; align-self: flex-start; }
+.pop-x .icon { width: 18px; height: 18px; }
+.pop-acts { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.pop-btn { flex: 1; height: 40px; border-radius: var(--radius-control); font-size: var(--type-button); font-weight: var(--weight-strong);
+  border: 1px solid rgba(237, 232, 222, .35); color: var(--color-dark-text); }
+.pop-btn-main { background: var(--color-dark-text); border-color: var(--color-dark-text); color: var(--color-text); }
+@media (prefers-reduced-motion: reduce) { .pop { transition: none; transform: none; } }

@@ -169,19 +169,16 @@
       function note(go, lead, title, meta, isNew) {
         return row(go, lead, (isNew ? '<span class="new-dot" aria-label="New"></span>' : '') + title, meta);
       }
-      function tile(name) { return '<span class="note-icon">' + icon(name) + '</span>'; }
-      return body('',
-        Proto.header({ back: true, title: 'Notifications' }) +
-        '<div class="notes">' +
-          '<span class="label">Today</span>' +
-          note('need', tile('compass'), '2 companies fit your need', 'Smarter railway monitoring · 08:10', true) +
-          note('meeting', tile('calendar'), 'Meet GeoTrack at 14:30', 'Diego Ramos confirmed · 07:45', true) +
-          note('event-moment', tile('qr'), 'Check-in is open', 'ConTech Connect Mexico City · 07:00', false) +
-          '<span class="label">Yesterday</span>' +
-          note('match', MAYA_AVATAR, 'Maya Laurent fits your need', 'Solutions director · InfraVision AI', false) +
-          note('company', tile('proof'), 'GeoTrack evidence confirmed', 'Confirmed by the client', false) +
-        '</div>');
-    }
+      /* one list, kept in js/social.js: pop-ups land here too (4 Dec 2026) */
+      var html = '', day = '';
+      Proto.notes().forEach(function (n) {
+        if (n.day !== day) { day = n.day; html += '<span class="label">' + day + '</span>'; }
+        html += note(n.go, Proto.noteLead(n), esc(n.title), esc(n.meta), n.isNew);
+      });
+      return body('', Proto.header({ back: true, title: 'Notifications' }) + '<div class="notes">' + html + '</div>');
+    },
+    /* seen: the dots stay while you read, the bell clears now */
+    mount: function () { Proto.readNotes(); }
   });
 
   /* the + (Create) is its own file now: screens/create.js, a guided flow (4 Dec 2026) */
