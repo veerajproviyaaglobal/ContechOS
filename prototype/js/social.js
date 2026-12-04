@@ -169,8 +169,12 @@
   function inviteSheet(p, opts) {
     opts = opts || {};
     var list = (opts.eventChat ? [opts.eventChat] : []).concat(CHATS);
-    var had = S.chatInvites && S.chatInvites[p.key];
-    var ticked = had ? had.slice() : (opts.eventChat ? [opts.eventChat.id] : []);
+    /* only the chats in this list are ticked and counted; invites to chats not shown here (another event's chat) are kept */
+    var ids = list.map(function (c) { return c.id; });
+    var all = S.chatInvites && S.chatInvites[p.key];
+    var hidden = all ? all.filter(function (id) { return ids.indexOf(id) < 0; }) : [];
+    var had = all ? all.filter(function (id) { return ids.indexOf(id) > -1; }) : null;
+    var ticked = all ? had.slice() : (opts.eventChat ? [opts.eventChat.id] : []);
     var inAlready = ALREADY[p.key] || [];
     function rows() {
       return list.map(function (c) {
@@ -198,11 +202,11 @@
         }
         var s = e.target.closest('[data-so-send]');
         if (s && !s.disabled) {
-          setChatInvites(p.key, ticked.slice());
+          setChatInvites(p.key, hidden.concat(ticked));
           closeSheet();
           var n = ticked.length;
           Proto.toast(n ? first(p) + ' is invited to ' + (n === 1 ? list.filter(function (x) { return x.id === ticked[0]; })[0].name : n + ' chats') + '.' : 'Invite taken back.');
-          if (opts.onDone) opts.onDone(ticked.slice());
+          if (opts.onDone) opts.onDone(hidden.concat(ticked));
         }
       });
   }
