@@ -253,6 +253,68 @@
     }
   });
 
+  /* =========================================================================================================
+     Part 3: in-app meetings. The status lives here, never on a page: the Calendar, the guest rows and the
+     meeting page all read it, so "Accepted" shows everywhere even if it arrives while you are elsewhere.
+     A meeting: { id, with:{key,name,role,company,photo}, iso, day, time, end, spot, event, dir:'out'|'in',
+                  status:'waiting'|'accepted'|'invited'|'declined', inv? (the calendar invite, for Google / Outlook / .ics) }
+     ========================================================================================================= */
+  var DIEGO = { key: 'diego', name: 'Diego Ramos', role: 'Deployment lead', company: 'GeoTrack Systems', photo: 'surveyor' };
+  var MAYA = { key: 'maya', name: 'Maya Laurent', role: 'Solutions director', company: 'InfraVision AI', photo: 'maya' };
+  var ROSA = { key: 'rosa', name: 'Rosa Delgado', role: 'Asset manager', company: 'Red Ferroviaria Sur', photo: 'woman-paper' };
+  function meetings() {
+    return S.meetings || (S.meetings = [   /* the two the app already speaks of (Home, Notifications, the live agenda) */
+      { id: 'seed-geo', with: DIEGO, iso: '2026-12-02', day: 'Today', time: '14:30', end: '15:00', spot: 'Innovation Hall, room B', event: 'live', dir: 'out', status: 'accepted' },
+      { id: 'seed-maya', with: MAYA, iso: '2026-12-03', day: 'Thu 3 Dec', time: '10:00', end: '10:30', spot: 'Video call', event: 'live', dir: 'out', status: 'accepted' }
+    ]);
+  }
+  function meetingById(id) { return meetings().filter(function (m) { return m.id === id; })[0] || null; }
+  function meetingWith(key, eventKey) {
+    var list = meetings().filter(function (m) { return m.with.key === key && m.status !== 'declined' && (!eventKey || m.event === eventKey) && m.id.indexOf('seed') !== 0; });
+    return list[list.length - 1] || null;
+  }
+  var seq = 0;
+  /* you ask someone to meet: Waiting, then (demo) they accept about 4 s later and a pop-up says so */
+  function askMeeting(inv, eventKey) {
+    var who = { key: inv.to.key, name: inv.to.name, role: inv.to.role, company: inv.to.company, photo: inv.to.photo };
+    meetings().forEach(function (m) { if (m.with.key === who.key && m.event === eventKey && m.dir === 'out' && m.id.indexOf('seed') !== 0) m.status = 'declined'; });   /* a new ask replaces the old one */
+    var m = { id: 'm' + (++seq), with: who, iso: inv.iso, day: inv.day, time: inv.time, end: inv.end, spot: inv.spot, event: eventKey, dir: 'out', status: 'waiting', inv: inv };
+    meetings().push(m);
+    S.calDay = m.iso;   /* the Calendar opens on the day of your newest meeting */
+    setTimeout(function () {
+      if (m.status !== 'waiting') return;
+      m.status = 'accepted';
+      notify({ id: 'acc-' + m.id, photo: who.photo, icon: 'calendar', title: first(who) + ' accepted', meta: m.day + ' · ' + m.time + ' · ' + m.spot, go: 'calendar' });
+    }, 4000);
+    return m;
+  }
+  function respond(id, status) {
+    var m = meetingById(id); if (!m || m.status !== 'invited') return;
+    m.status = status;
+    Proto.toast(status === 'accepted' ? 'Accepted. ' + first(m.with) + ' gets a yes, and it is on your calendar.' : 'Declined. ' + first(m.with) + ' gets a polite no.');
+    if (Proto.onMeetings) Proto.onMeetings();
+  }
+  /* someone asks you: once per session, about 8 s after you first open Event mode */
+  function rosaLater() {
+    if (S.rosaAsked) return;
+    S.rosaAsked = true;
+    setTimeout(function () {
+      var m = { id: 'in-rosa', with: ROSA, iso: '2026-12-02', day: 'Today', time: '15:00', end: '15:20', spot: 'Café, Hall C', event: 'live', dir: 'in', status: 'invited' };
+      meetings().push(m);
+      S.calDay = m.iso;
+      if (Proto.onMeetings) Proto.onMeetings();
+      notify({ id: 'inv-rosa', photo: ROSA.photo, title: 'Rosa Delgado wants to meet', meta: 'Today · 15:00 · Café, Hall C', go: 'calendar',
+        actions: [{ label: 'Accept', run: function () { respond('in-rosa', 'accepted'); } }, { label: 'Decline', run: function () { respond('in-rosa', 'declined'); } }] });
+    }, 8000);
+  }
+
+  Proto.meetings = meetings;
+  Proto.meetingById = meetingById;
+  Proto.meetingWith = meetingWith;
+  Proto.askMeeting = askMeeting;
+  Proto.respondMeeting = respond;
+  Proto.rosaLater = rosaLater;
+
   Proto.connectSheet = connectSheet;
   Proto.inviteSheet = inviteSheet;
   Proto.chatInvites = chatInvites;

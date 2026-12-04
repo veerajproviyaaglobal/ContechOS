@@ -204,7 +204,7 @@
         '<span class="cap em-walk">' + icon('pin') + z.name + (walk ? ' · ' + walk + ' min walk' : ' · near you') + '</span></span>' +
         (g.fit ? '<span class="em-fit">' + g.fit + '%</span>' : '<span></span>') + '</div>' +
       '<div class="em-acts em-acts-pop">' +
-        '<button class="em-act" type="button" data-meet="' + g.key + '"' + (s.asked[g.key] ? ' aria-pressed="true"' : '') + '>' + icon('calendar') + (s.asked[g.key] ? s.asked[g.key].short : 'Meet') + '</button>' +
+        meetBtn(g) +
         inviteBtn(g) +
         '<button class="em-act" type="button" data-connect="' + g.key + '" aria-pressed="' + !!g.met + '">' + icon('nfc') + (g.met ? 'Connected' : 'Connect') + '</button></div></div>';
   }
@@ -245,6 +245,13 @@
       } };
   }
   function eventChat() { return { id: 'ev-' + at(), name: ev().name + ' chat', members: 86, about: 'Everyone checked in at ' + ev().full }; }
+  /* Meet shows the meeting's time once asked, with a tick once they say yes (status from js/social.js) */
+  function meetBtn(g) {
+    var m = Proto.meetingWith ? Proto.meetingWith(g.key, at()) : null, asked = S().asked[g.key];
+    var label = m ? ((ev().days.length > 1 ? m.day.split(' ')[0] + ' ' : '') + m.time) : asked ? asked.short : 'Meet';
+    return '<button class="em-act" type="button" data-meet="' + g.key + '"' + (m || asked ? ' aria-pressed="true"' : '') + '>' +
+      icon(m && m.status === 'accepted' ? 'check' : 'calendar') + label + '</button>';
+  }
   function inviteBtn(g) {
     var n = Proto.chatInvites ? Proto.chatInvites(g.key).length : 0;
     return '<button class="em-act" type="button" data-invite="' + g.key + '" aria-pressed="' + !!n + '">' + icon('message') + (n ? 'Invited · ' + n : 'Invite') + '</button>';
@@ -259,7 +266,7 @@
         (g.met ? '<span class="em-met">' + icon('check') + 'Met at ' + g.met + '</span>' : '') + status(g) + '</span>' +
         (g.fit ? '<span class="em-fit" title="How well they fit your needs">' + g.fit + '%</span>' : '<span></span>') + '</button>' +
       '<div class="em-acts">' +
-        '<button class="em-act" type="button" data-meet="' + g.key + '"' + (asked ? ' aria-pressed="true"' : '') + '>' + icon('calendar') + (asked ? asked.short : 'Meet') + '</button>' +
+        meetBtn(g) +
         inviteBtn(g) +
         '<button class="em-act" type="button" data-connect="' + g.key + '" aria-pressed="' + !!(linked || g.met) + '">' +
           icon(live ? 'nfc' : 'users') + (g.met ? 'Connected' : linked ? 'Requested' : 'Connect') + '</button>' +
@@ -401,6 +408,7 @@
         '<div class="em-pane">' + paneHtml() + '</div>');
     },
     mount: function (root) {
+      if (at() === 'live' && Proto.rosaLater) Proto.rosaLater();   /* someone asks you to meet, once (demo) */
       root.querySelector('[data-exit]').addEventListener('click', function () {
         Proto.state.eventMode = null; Proto.toast('Event mode is off. Turn it on again from the live event.'); Proto.go('events');
       });
@@ -442,7 +450,7 @@
   function invite(g, day, time, spot) {
     var e = ev(), title = 'ConTech OS: ' + ME.name + ' × ' + g.name.replace('Dr. ', '');
     return { title: title, day: day[0], iso: day[1], time: time, end: plus20(time), where: e.full + ' · ' + spot + ', ' + e.place,
-      start: utcStamp(day[1], time), stop: utcStamp(day[1], time, 20), to: g, short: (e.days.length > 1 ? day[0].split(' ')[0] + ' ' : '') + time,
+      start: utcStamp(day[1], time), stop: utcStamp(day[1], time, 20), to: g, spot: spot, short: (e.days.length > 1 ? day[0].split(' ')[0] + ' ' : '') + time,
       text: 'Met through ConTech OS at ' + e.full + '. 20 minutes, ' + spot + '.' };
   }
   function cardHtml(inv) {
@@ -509,6 +517,7 @@
           if (ev2.target.closest('[data-send]') && !send.disabled) {
             var inv = current();
             S().asked[g.key] = inv;
+            if (Proto.askMeeting) Proto.askMeeting(inv, at());   /* the in-app invite: on your Calendar, and they answer in the app */
             root.querySelector('.app-body').innerHTML = Proto.header({ back: true, title: 'Meeting asked' }) + root.querySelector('.em-meet-who').outerHTML + sentHtml(inv);
             wireSent();
           }
@@ -516,10 +525,18 @@
       } else wireSent();
     }
   });
+  function statusLine(inv) {
+    var m = Proto.meetingWith ? Proto.meetingWith(inv.to.key, at()) : null;
+    if (!m) return '';
+    return '<p class="em-sent-st"><span class="so-tag so-tag-' + m.status + '">' + (m.status === 'accepted' ? 'Accepted' : 'Waiting') + '</span>' +
+      '<a class="go" href="#/calendar" data-go="calendar">On your ConTech OS calendar' + icon('arrow') + '</a></p>';
+  }
+  Proto.calLinks = function (inv) { return links(inv); };
+  Proto.calIcs = function (inv) { return ics(inv); };
   function sentHtml(inv) {
     var l = links(inv), first = inv.to.name.replace('Dr. ', '').split(' ')[0];
     return '<div class="em-sent er-in"><p class="em-sent-h">' + icon('check') + '<span>Invite sent to ' + first + '’s ' + inv.to.cal + ' calendar</span></p>' +
-      '<p class="cap">' + inv.to.email + ' · they say yes or pick another time. You get a notice either way.</p></div>' +
+      '<p class="cap">' + inv.to.email + ' · they say yes or pick another time. You get a notice either way.</p>' + statusLine(inv) + '</div>' +
       cardHtml(inv) +
       '<p class="label em-l">Add it to your calendar</p>' +
       '<div class="em-cals">' +

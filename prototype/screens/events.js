@@ -295,7 +295,8 @@
     tab: 'events',
     render: function () {
       var tab = Proto.state.evTab || 'booked';
-      return page('el-home', Proto.header({}) + '<h1 class="disp el-h1">Events</h1>' + liveCard() + tabsHtml(tab) +
+      return page('el-home', Proto.header({}) + '<div class="el-top"><h1 class="disp el-h1">Events</h1>' +
+        '<button class="el-cal" type="button" data-go="calendar">' + icon('calendar') + 'Calendar</button></div>' + liveCard() + tabsHtml(tab) +
         '<div class="el-body">' + bodyHtml(tab) + '</div>');
     },
     mount: function (root) {
