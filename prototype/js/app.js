@@ -95,7 +95,7 @@
 
   /* Prototype 2 nav: Home · Discover · New · Events · REX, as in Figma (Veeraj's decision N1, 2 Dec 2026). [go to, label, icon, tab key] */
   var TABS = [
-    ['home', 'Home', 'home', 'home'], ['discover', 'Discover', 'compass', 'discover'], ['create', 'New', 'plus', 'create'],
+    ['home', 'Home', 'home', 'home'], ['discover', 'Discover', 'compass', 'discover'], ['create', 'Create', 'plus', 'create'],
     ['events', 'Events', 'calendar', 'events'], ['rex', 'REX', 'shield', 'rex']
   ];
 
@@ -111,10 +111,13 @@
   };
   var navTab = null;   // the tab of the last screen shown, so the pill can slide from it
 
+  /* Bottom bar (Veeraj's reference, 4 Dec 2026): every name shows; Create is an orange circle raised in a bump;
+     a short navy line sits over the tab you are on and slides to the next one. */
   function navHtml() {
-    return '<nav class="nav" aria-label="Main">' + TABS.map(function (t) {
+    return '<nav class="nav" aria-label="Main"><span class="nav-line" aria-hidden="true"></span>' + TABS.map(function (t) {
       var ic = '<svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">' + NAV_ICONS[t[2]] + '</svg>';
-      if (t[3] === 'create') return '<a class="nav-new" href="#/' + t[0] + '" data-go="' + t[0] + '" data-tab="create" aria-label="' + t[1] + '">' + ic + '</a>';
+      if (t[3] === 'create') return '<a class="nav-tab nav-mid" href="#/' + t[0] + '" data-go="' + t[0] + '" data-tab="create">' +
+        '<span class="nav-new">' + ic + '</span><span class="nav-lbl">' + t[1] + '</span></a>';
       return '<a class="nav-tab" href="#/' + t[0] + '" data-go="' + t[0] + '" data-tab="' + t[3] + '">' + ic +
         '<span class="nav-lbl">' + t[1] + '</span></a>';
     }).join('') + '</nav>';
@@ -135,9 +138,13 @@
     if (from) setNav(nav, navTab);
   }
   function setNav(nav, key) {
-    Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'), function (a) {
-      if (a.getAttribute('data-tab') === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    var at = -1;
+    Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'), function (a, n) {
+      if (a.getAttribute('data-tab') === key) { a.setAttribute('aria-current', 'page'); at = n; } else a.removeAttribute('aria-current');
     });
+    /* the line moves to the tab's column; on Create (the raised circle) or with no tab it fades out where it is */
+    if (at > -1 && key !== 'create') nav.style.setProperty('--nav-at', at);
+    nav.classList.toggle('no-line', at < 0 || key === 'create');
   }
 
   function placeholder(id) {

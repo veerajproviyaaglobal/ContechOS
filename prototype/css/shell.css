@@ -160,61 +160,70 @@ html:not(.bare) .phone .app { padding-top: var(--status-height); padding-bottom:
 .still .tap-waves path { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tap-waves path { animation: none; } }
 
-/* ---------- bottom nav: the glass bar (Veeraj's pick, option D, 4 Dec 2026) ----------
-   Floats over the screen; content scrolls behind the glass. The tab you are on opens into a navy pill that
-   shows its name. One pill slides between tabs (app.js settles it on every screen change). */
+/* ---------- bottom nav (Veeraj's reference, 4 Dec 2026; replaces the glass bar with the lifting icon) ----------
+   A white bar on the content's own edge. Every tab shows its name. Create is the brand's orange, as a circle raised
+   in a white bump. The tab you are on: solid navy icon, bold navy name, and a short navy line over it that slides
+   from the last tab (app.js sets --nav-at on every screen change). Colours are the brand's: navy, grey, one orange. */
 :root {
-  --nav-edge: var(--space-5);          /* 21: a long, thin bar on the content's own edge */
-  --nav-lift: var(--space-6);          /* 34 = the home bar's 13 + 21: the same 21 gap below the bar as at its sides */
+  --nav-edge: var(--space-5);          /* 21 */
+  --nav-lift: var(--space-6);          /* 34 */
   --nav-pad: var(--space-2);
-  --nav-icon-stroke: 2.5;              /* a touch heavier than the app's 2.25 (Veeraj, 4 Dec 2026) */
-  --nav-rise: 7px;                     /* how far the icon of the tab you are on lifts to make room for its name */
-  --nav-radius: var(--radius-card);    /* 13, as the brand gives the nav bar and every card */
-  --nav-glass: rgba(255, 255, 255, 0.78);   /* the app's white panel, frosted */
+  --nav-icon-stroke: 2;
+  --nav-radius: var(--radius-card);    /* 13 */
   --nav-glide: 460ms cubic-bezier(0.32, 0.72, 0, 1);   /* fast out, long soft settle, no overshoot */
+  --nav-new: 48px;                     /* the Create circle */
+  --nav-bump: 64px;                    /* the white bump it sits in */
+  --nav-bump-rise: 26px;               /* how far the bump stands above the bar */
+  --nav-line-w: 18px;
 }
-/* five equal columns: icons never move sideways. The tab you are on: no shape behind it (Veeraj, 4 Dec 2026),
-   its icon lifts and turns solid navy, and its name rises in under it. */
 .nav { position: absolute; z-index: 10; left: var(--nav-edge); right: var(--nav-edge); bottom: var(--nav-lift);
-  height: var(--nav-height); padding: 0 var(--nav-pad); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
-  background: var(--nav-glass); border: var(--line-width) solid var(--color-line); border-radius: var(--nav-radius);
-  -webkit-backdrop-filter: blur(21px) saturate(1.4); backdrop-filter: blur(21px) saturate(1.4);
-  box-shadow: 0 1px 2px rgba(14, 26, 62, 0.05), 0 8px 21px rgba(14, 26, 62, 0.08); }   /* the cards' hairline, a low soft lift */
+  height: var(--nav-height); padding: 0 var(--nav-pad); display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch;
+  background: var(--color-panel); border: var(--line-width) solid var(--color-line); border-radius: var(--nav-radius);
+  box-shadow: 0 1px 2px rgba(14, 26, 62, 0.05), 0 8px 21px rgba(14, 26, 62, 0.08); }
+/* the bump: a white circle, only its cap above the bar shows; a white strip hides the bar's hairline under it */
+.nav::before { content: ""; position: absolute; left: 50%; top: calc(var(--nav-bump-rise) * -1); width: var(--nav-bump); height: var(--nav-bump);
+  margin-left: calc(var(--nav-bump) / -2); border-radius: 50%; background: var(--color-panel); border: var(--line-width) solid var(--color-line);
+  clip-path: inset(0 0 calc(100% - var(--nav-bump-rise) - 1px) 0); }
+.nav::after { content: ""; position: absolute; left: 50%; top: calc(var(--line-width) * -1); width: calc(var(--nav-bump) - 4px); height: 3px;
+  margin-left: calc((var(--nav-bump) - 4px) / -2); background: var(--color-panel); }
 .bare.fluid .nav { bottom: max(var(--space-4), env(safe-area-inset-bottom)); }
 
-.nav-tab { position: relative; z-index: 1; height: calc(var(--nav-height) - 2 * var(--space-2)); display: grid; place-items: center;
-  color: var(--color-text-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
+.nav-tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: var(--color-text-3); text-decoration: none; -webkit-tap-highlight-color: transparent;
   transition: color 300ms ease-out, transform var(--motion-press) ease-out; }
 .nav-tab[aria-current="page"] { color: var(--color-text); }
-.nav-tab .nav-ic { transition: transform var(--nav-glide); }
-/* the name uses the app's label style (capitals, spaced), as in "01 · INTRODUCTION" */
-.nav-lbl { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: 10px;
-  font-weight: var(--weight-strong); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
-  opacity: 0; transform: translateY(4px); transition: opacity 200ms ease-out, transform var(--nav-glide); }
-.nav-tab[aria-current="page"] .nav-ic { transform: translateY(calc(var(--nav-rise) * -1)); }
-.nav-tab[aria-current="page"] .nav-lbl { opacity: 1; transform: none; transition-delay: 80ms, 0s; }
+.nav-lbl { font-size: 10.5px; font-weight: var(--weight-medium); line-height: 1; white-space: nowrap; transition: font-weight 200ms ease-out; }
+.nav-tab[aria-current="page"] .nav-lbl { font-weight: var(--weight-strong); }
 
 .nav-ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: var(--nav-icon-stroke);
-  stroke-linecap: round; stroke-linejoin: round; }
+  stroke-linecap: round; stroke-linejoin: round; transition: transform var(--nav-glide); }
 .nav-ic .solid { fill: transparent; transition: fill 300ms ease-out; }
 .nav-ic .cut { transition: stroke 300ms ease-out, fill 300ms ease-out; }
 .nav-tab[aria-current="page"] .nav-ic .solid { fill: currentColor; }
 .nav-tab[aria-current="page"] .nav-ic .cut { stroke: var(--color-panel); }
 .nav-tab[aria-current="page"] .nav-ic .cut-fill { fill: var(--color-panel); }
 
-/* New: the brand's orange Create tile, with the 8 corner of every button in the app */
-.nav-new { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; width: 40px; height: 40px;
-  border-radius: var(--radius-control); background: var(--color-action); color: var(--color-on-action);
-  transition: transform var(--motion-press) ease-out, box-shadow 300ms ease-out; -webkit-tap-highlight-color: transparent; }
-.nav-new .nav-ic { width: 20px; height: 20px; stroke-width: 2.8; }
-.nav-new[aria-current="page"] { box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 4px var(--color-text); }
-.screen .nav-tab:active, .screen .nav-new:active { transform: scale(0.94); }
+/* the line over the tab you are on: one line, it slides between the five columns */
+.nav-line { position: absolute; z-index: 2; top: 5px; height: 3px; width: var(--nav-line-w); border-radius: 2px; background: var(--color-text);
+  left: calc(var(--nav-pad) + (100% - 2 * var(--nav-pad)) / 5 * (var(--nav-at, 0) + 0.5) - var(--nav-line-w) / 2);
+  transition: left var(--nav-glide), opacity 200ms ease-out; }
+.nav.no-line .nav-line { opacity: 0; }
+
+/* Create: the brand's orange circle, raised into the bump; its name sits on the bar's text line like the others */
+.nav-mid { justify-content: flex-end; padding-bottom: 7px; }
+.nav-new { position: absolute; left: 50%; top: calc(var(--nav-bump-rise) * -1 + (var(--nav-bump) - var(--nav-new)) / 2 - 1px);
+  width: var(--nav-new); height: var(--nav-new); margin-left: calc(var(--nav-new) / -2); display: grid; place-items: center;
+  border-radius: 50%; background: var(--color-action); color: var(--color-on-action);
+  box-shadow: 0 4px 13px rgba(255, 90, 31, 0.28); transition: transform var(--motion-press) ease-out, box-shadow 300ms ease-out; }
+.nav-new .nav-ic { width: 22px; height: 22px; stroke-width: 2.6; }
+.nav-mid[aria-current="page"] .nav-new { box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 4px var(--color-text); }
+.screen .nav-tab:active { transform: scale(0.94); }
 
 /* set-up frame: the previous tab is shown without motion, then the change animates */
-.nav.instant .nav-tab, .nav.instant .nav-lbl, .nav.instant .nav-ic,
-.nav.instant .nav-ic .solid, .nav.instant .nav-ic .cut { transition: none; }
+.nav.instant .nav-tab, .nav.instant .nav-lbl, .nav.instant .nav-ic, .nav.instant .nav-line,
+.nav.instant .nav-ic .solid, .nav.instant .nav-ic .cut { transition: none; animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .nav-tab, .nav-lbl, .nav-ic, .nav-ic .solid, .nav-ic .cut { transition: none; }
+  .nav-tab, .nav-lbl, .nav-ic, .nav-line, .nav-ic .solid, .nav-ic .cut { transition: none; animation: none; }
 }
 
 /* screens with a nav: content runs to the bottom, behind the glass, and can scroll clear of it */

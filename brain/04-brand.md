@@ -95,7 +95,7 @@
 | Chips | White with border; selected is dark with bone text |
 | Card / list row | White panel, 13 px corners, photo tile, title, one line, chevron |
 | Proof badge | Small tick with "Client-confirmed evidence" in the success colour |
-| Bottom navigation | Floating white bar: Home, Discover, Create, Events, REX. Orange only on the Create tile. The active tab has a bone block and darker label |
+| Bottom navigation | Floating white bar: Home, Discover, Create, Events, REX, every name always shown (grey). Create is an orange circle raised in a white bump, the only orange. The tab you are on: solid navy icon, bold navy name, and a short navy line over it that slides from the last tab (4 Dec 2026, Veeraj's reference) |
 | Header | Mark and wordmark left; NFC, bell, avatar right |
 
 ## Photos
