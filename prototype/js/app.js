@@ -178,7 +178,7 @@
     catch (e) { html = placeholder(id); if (window.console) console.error('screen "' + id + '" failed to render', e); }
     var tab = def && def.tab ? def.tab : null;
     app.innerHTML = '<main class="screen app enter' + (dir === 'back' ? ' enter-back' : '') + '" data-screen="' + id + '">' +
-      '<div class="screen-scroll">' + html + '</div>' + (tab ? navHtml() : '') + '</main>';
+      bandHtml(id) + '<div class="screen-scroll">' + html + '</div>' + (tab ? navHtml() : '') + '</main>';
     var root = app.firstChild;
     root.querySelector('.screen-scroll').scrollTop = 0;
     settleNav(root, tab);
@@ -189,6 +189,15 @@
       try { cleanup = def.mount(root) || null; }
       catch (e) { if (window.console) console.error('screen "' + id + '" failed to mount', e); }
     }
+  }
+
+  /* Event mode's band (4 Dec 2026): while it is on, every other screen shows a small way back to the event.
+     Not on the mode's own screens, the phone-tap flow or the sign-in screens. */
+  var NO_BAND = /^(event-mode|event-chat|event-meet|nfc|login|signin|create-account|verify)/;
+  function bandHtml(id) {
+    if (!Proto.state.eventMode || NO_BAND.test(id)) return '';
+    return '<a class="em-band" href="#/event-mode" data-go="event-mode"><span class="live-dot" aria-hidden="true"></span>' +
+      '<span>Event mode · ConTech Connect</span><span class="em-band-go">Back' + icon('chevron') + '</span></a>';
   }
 
   function onRoute() {

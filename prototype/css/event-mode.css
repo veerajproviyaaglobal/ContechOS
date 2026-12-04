@@ -1,0 +1,63 @@
+/* ConTech OS prototype: Event mode, the event chat, and the band that leads back to it (4 Dec 2026).
+   Design: docs/superpowers/specs/2026-12-04-events-booking-design.md. Built on css/brand.css and css/events-list.css. */
+:root { --em-band: 34px; }
+
+/* the band: navy, one line, on every other screen while Event mode is on */
+.em-band { flex: none; display: flex; align-items: center; gap: var(--space-2); height: var(--em-band); padding: 0 var(--space-edge);
+  background: var(--color-dark-panel); color: var(--color-dark-text); font-size: var(--type-caption, 12px); font-weight: var(--weight-strong);
+  text-decoration: none; }
+.em-band .live-dot { flex: none; }
+.em-band-go { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; }
+.em-band-go .icon { width: 14px; height: 14px; }
+
+/* the mode */
+.em-home { padding-bottom: 0; }
+.em-top { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-2); }
+.em-exit { height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-control); border: var(--line-width) solid var(--color-line-strong);
+  background: var(--color-panel); color: var(--color-text); font-size: var(--type-body); font-weight: var(--weight-strong); cursor: pointer; }
+.em-h1 { font-size: var(--type-display); margin-top: var(--space-3); }
+.em-chat { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--space-3); align-items: center; width: 100%; margin-top: var(--space-4);
+  padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-dark-panel); color: var(--color-dark-text); text-align: left; cursor: pointer; }
+.em-chat .et-title { color: var(--color-dark-text); }
+.em-chat .cap { color: rgba(237, 232, 222, .72); }
+.em-chat > .icon { color: var(--color-dark-text); }
+.em-last { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.em-chat-ic { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(237, 232, 222, .12); }
+.em-tabs { margin-top: var(--space-5); gap: var(--space-2); }
+.em-tabs .chip { display: inline-flex; align-items: center; gap: var(--space-2); }
+.em-tabs .chip[aria-pressed="true"] .el-n { background: rgba(246, 243, 236, .18); color: var(--color-page); }
+.em-search { margin-top: var(--space-3); }
+.em-swipe { margin-top: var(--space-3); border-top: var(--line-width) solid var(--color-line); }
+
+/* a guest: who they are, then three small actions */
+.em-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: var(--line-width) solid var(--color-line); }
+.em-row { padding: var(--space-3) 0; border-bottom: var(--line-width) solid var(--color-line); }
+.em-who { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--space-3); align-items: center; width: 100%; color: var(--color-text); text-align: left; cursor: pointer; }
+.em-who .avatar img { object-position: center 18%; }
+.em-met { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; font-weight: var(--weight-medium); color: var(--color-success); }
+.em-met .icon { width: 13px; height: 13px; }
+.em-fit { align-self: start; padding: 3px 7px; border-radius: 6px; background: var(--color-page); font-size: 12px; font-weight: var(--weight-strong);
+  color: var(--color-text); font-variant-numeric: tabular-nums; }
+.em-acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); margin-top: var(--space-3); padding-left: calc(var(--avatar, 44px) + var(--space-3)); }
+.em-act { display: inline-flex; justify-content: center; align-items: center; gap: 5px; height: 36px; border-radius: var(--radius-control);
+  border: var(--line-width) solid var(--color-line); background: var(--color-panel); color: var(--color-text);
+  font-size: 12.5px; font-weight: var(--weight-strong); cursor: pointer; white-space: nowrap; transition: background var(--motion-press) ease-out; }
+.em-act .icon { width: 15px; height: 15px; flex: none; }
+.em-act[aria-pressed="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-page); }
+.em-act:active { opacity: .6; }
+.em-more { margin: var(--space-4) 0; text-align: center; }
+
+/* the one orange: first thing under the count */
+.em-tap { width: 100%; margin-top: var(--space-4); }
+.em-home { padding-bottom: var(--space-5); }
+
+/* ask to meet */
+.em-meet-who { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--space-3); align-items: center; margin-top: var(--space-4); }
+.em-meet-who .avatar { --avatar: 55px; }
+.em-meet-who .avatar img { object-position: center 18%; }
+.em-l { margin-top: var(--space-5); margin-bottom: var(--space-2); }
+
+/* the event chat */
+.em-chat-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.em-chat-head .go { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--touch); }
+.em-from { display: block; margin-bottom: 2px; }
