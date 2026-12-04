@@ -141,7 +141,7 @@
         '<p class="label">Get ready</p>' +
         '<p class="et-title">' + (who ? who + ' people going fit your needs' : 'You have reviewed everyone going') + '</p>' +
         '<p class="cap">Ask now, and your meetings are booked before the doors open.</p>' +
-        (who ? '<button class="btn btn-primary" type="button" data-go="event-people" data-evdeck="bajio">' + icon('users') + 'Who to meet there</button>' : '') +
+        '<button class="btn btn-primary" type="button" data-go="event-guests" data-guests="bajio">' + icon('users') + 'Who to meet there</button>' +
       '</div>' +
       '<div class="et-more">' +
         rowLink('event-checkin', 'Your pass', 'Registered · saved for offline') +
@@ -365,6 +365,8 @@
       root.addEventListener('click', function (ev) {
         var dk = ev.target.closest('[data-evdeck]');
         if (dk) Proto.state.evDeck = dk.getAttribute('data-evdeck');
+        var gs = ev.target.closest('[data-guests]');
+        if (gs) Proto.state.guestsOf = gs.getAttribute('data-guests');
         var c = ev.target.closest('[data-contact]');
         if (c) { Proto.contacts.open(c.getAttribute('data-contact')); return; }
         var f = ev.target.closest('[data-follow]');
@@ -652,7 +654,7 @@
               return '<button class="chip" type="button" data-day="' + d[0] + '" aria-pressed="' + (i === 0) + '">' + d[1] + '</button>'; }).join('') + '</div>' +
             days.map(function (d, i) { return '<div class="ev-day" data-day-list="' + d[0] + '"' + (i ? ' hidden' : '') + '>' + agenda(d[2], i === 0) + '</div>'; }).join('')
           : '<p class="cap ev-days">' + (e.moment === 'soon' ? 'The agenda opens on 4 Feb. You will get a notice.' : 'This event is over. Its talks are in REX when the speakers share them.') + '</p>') +
-        '<div class="er-actions"><button class="btn btn-primary" type="button" data-go="event-people" data-evdeck="' + { live: 'event', bajio: 'bajio', forum: 'forum' }[k] + '">' +
+        '<div class="er-actions"><button class="btn btn-primary" type="button" data-go="' + (k === 'live' ? 'event-mode' : k === 'bajio' ? 'event-guests' : 'event-people') + '" data-guests="' + k + '" data-evdeck="' + { live: 'event', bajio: 'bajio', forum: 'forum' }[k] + '">' +
           icon('users') + { live: 'People here for you', bajio: 'Who to meet there', forum: 'People you did not meet' }[k] + '</button></div>'
       );
     },
@@ -667,6 +669,8 @@
       root.addEventListener('click', function (e) {
         var dk = e.target.closest('[data-evdeck]');
         if (dk) Proto.state.evDeck = dk.getAttribute('data-evdeck');
+        var gs = e.target.closest('[data-guests]');
+        if (gs) Proto.state.guestsOf = gs.getAttribute('data-guests');
         var chip = e.target.closest('.ev-days .chip');
         if (chip) {
           root.querySelectorAll('.ev-days .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
