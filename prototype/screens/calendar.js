@@ -97,6 +97,12 @@
       function sig() { return Proto.meetings().map(function (m) { return m.id + m.status; }).join(','); }
       var last = sig();
       var timer = setInterval(function () { var s = sig(); if (s !== last) { last = s; paint(); } }, 1000);
+      root.addEventListener('keydown', function (e) {
+        var row = e.target.closest && e.target.closest('[data-cal-meet]');
+        if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault(); Proto.state.meetingOpen = row.getAttribute('data-cal-meet'); Proto.go('meeting-view');
+        }
+      });
       root.addEventListener('click', function (e) {
         var t;
         if ((t = e.target.closest('[data-cal-yes]'))) { Proto.respondMeeting(t.getAttribute('data-cal-yes'), 'accepted'); paint(); return; }

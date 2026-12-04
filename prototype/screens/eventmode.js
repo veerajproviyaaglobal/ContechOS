@@ -38,7 +38,7 @@
       { key: 'rosa', name: 'Rosa Delgado', role: 'Asset manager', company: 'Red Ferroviaria Sur', photo: 'woman-paper', fit: 85, fitKey: 'rosa', cal: 'Outlook', st: 'free', zone: 'cafe' },
       { key: 'ines', name: 'Inés Garza', role: 'Project manager', company: 'Corredor Norte Obras', photo: '', fit: 81, fitKey: 'norte', cal: 'Google', st: 'free', zone: 'hallA', note: 'At stand 14' },
       { key: 'carlos', name: 'Carlos Vega', role: 'Site engineer', company: 'Pavimentos del Golfo', photo: 'rail-man', cal: 'Outlook', st: 'busy', zone: 'hallA', note: 'In a meeting until 12:40' },
-      { key: 'lucia', name: 'Lucía Ortega', role: 'Procurement lead', company: 'Constructora Altiplano', photo: 'woman-white', cal: 'Google', st: 'away', note: 'Away · back at 14:00' },
+      { key: 'lucia-ortega', name: 'Lucía Ortega', role: 'Procurement lead', company: 'Constructora Altiplano', photo: 'woman-white', cal: 'Google', st: 'away', note: 'Away · back at 14:00' },
       { key: 'tomas', name: 'Tomás Reyes', role: 'Drone pilot', company: 'AeroMapeo', photo: '', cal: 'Google', st: 'free', zone: 'entrance' },
       { key: 'elena', name: 'Elena Cruz', role: 'Safety manager', company: 'Vías del Pacífico', photo: 'woman-red', cal: 'Outlook', st: 'busy', zone: 'stage', note: 'In a session until 13:00' },
       { key: 'andres', name: 'Andrés Molina', role: 'Signalling engineer', company: 'SignalTec', photo: '', cal: 'Outlook', st: 'free', zone: 'cafe' },
@@ -49,7 +49,7 @@
       { key: 'ana', name: 'Dr. Ana Ruiz', role: 'Lab lead', company: 'Querétaro Rail Lab', photo: '', fit: 84, fitKey: 'lab', cal: 'Outlook' },
       { key: 'raul', name: 'Raúl Medina', role: 'Operations director', company: 'Sondeos Bajío', photo: '', fit: 79, fitKey: 'sondeos', cal: 'Outlook' },
       { key: 'paula', name: 'Paula Ibarra', role: 'Sustainability lead', company: 'Cementos Bajío', photo: 'woman-yellow', fit: 72, cal: 'Google' },
-      { key: 'lucia', name: 'Lucía Ortega', role: 'Procurement lead', company: 'Constructora Altiplano', photo: 'woman-white', cal: 'Google' },
+      { key: 'lucia-ortega', name: 'Lucía Ortega', role: 'Procurement lead', company: 'Constructora Altiplano', photo: 'woman-white', cal: 'Google' },
       { key: 'carlos', name: 'Carlos Vega', role: 'Site engineer', company: 'Pavimentos del Golfo', photo: 'rail-man', cal: 'Outlook' },
       { key: 'elena', name: 'Elena Cruz', role: 'Safety manager', company: 'Vías del Pacífico', photo: 'woman-red', cal: 'Outlook' },
       { key: 'marta', name: 'Marta Solís', role: 'Logistics planner', company: 'Puerto Interior', photo: 'woman-plan', cal: 'Google' }

@@ -63,6 +63,7 @@
   function pump() {
     if (showing || !queue.length || HOLD.test(route())) return;
     showing = queue.shift();
+    if (showing.valid && !showing.valid()) { showing = null; pump(); return; }   /* answered elsewhere while it waited */
     var el = popEl();
     el.innerHTML = popHtml(showing);
     el.offsetWidth;                    // let the slide-in start from the hidden place
@@ -92,7 +93,7 @@
     var note = { id: n.id, day: 'Today', icon: n.icon, photo: n.photo, title: n.title, meta: n.meta || '', go: n.go, isNew: true };
     notes().unshift(note);
     refreshBells();
-    queue.push({ id: n.id, icon: n.icon, photo: n.photo, title: n.title, meta: n.meta || '', go: n.go, actions: n.actions || [] });
+    queue.push({ id: n.id, icon: n.icon, photo: n.photo, title: n.title, meta: n.meta || '', go: n.go, actions: n.actions || [], valid: n.valid });
     pump();
   }
 
@@ -308,6 +309,7 @@
       S.calDay = m.iso;
       if (Proto.onMeetings) Proto.onMeetings();
       notify({ id: 'inv-rosa', photo: ROSA.photo, title: 'Rosa Delgado wants to meet', meta: 'Today · 15:00 · Café, Hall C', go: 'calendar',
+        valid: function () { return m.status === 'invited'; },
         actions: [{ label: 'Accept', run: function () { respond('in-rosa', 'accepted'); } }, { label: 'Decline', run: function () { respond('in-rosa', 'declined'); } }] });
     }, 8000);
   }
