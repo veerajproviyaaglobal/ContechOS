@@ -74,7 +74,7 @@
   function evNextLine() {
     var n = Proto.evNext && Proto.evNext();
     if (!n) return '';
-    return '<a class="ev-next" href="#/' + (n.meet ? 'meeting' : 'events') + '" data-go="' + (n.meet ? 'meeting' : 'events') + '"' + (n.meet ? ' data-meet="' + n.meet + '"' : '') + '>' +
+    return '<a class="ev-next" href="#/' + (n.meet ? 'meeting' : 'event-moment') + '" data-go="' + (n.meet ? 'meeting' : 'event-moment') + '"' + (n.meet ? ' data-meet="' + n.meet + '"' : '') + '>' +
       '<span class="label">Next · ' + n.time + '</span><span>' + n.title + '</span></a>';
   }
 
@@ -134,14 +134,14 @@
         '<div class="sub-head rise" style="--d:5"><h2>Your events <span class="count">2</span></h2><a href="#/events" data-go="events">All events</a></div>' +
         '<div class="ev-home rise" style="--d:5">' +
           '<section class="ev-live" aria-label="Live now: ConTech Connect Mexico City">' +
-            '<a class="ev-live-top" href="#/events" data-go="events" data-evsel="live">' + thumb('woman-yellow') +
+            '<a class="ev-live-top" href="#/event-moment" data-go="event-moment" data-evsel="live">' + thumb('woman-yellow') +
               '<span><span class="label ev-live-when"><span class="live-dot" aria-hidden="true"></span>Live now · Day 1 of 2</span>' +
               '<h3>ConTech Connect Mexico City</h3><span class="meta">Expo Santa Fe · until 18:00</span></span></a>' +
             evNextLine() +
             '<div class="ev-live-do"><a class="move-do" href="#/event-checkin" data-go="event-checkin" data-evsel="live">' + icon('qr') + 'Your pass</a>' +
               '<a class="move-do" href="#/event" data-go="event" data-agenda>' + icon('calendar') + 'Agenda</a></div>' +
           '</section>' +
-          '<a class="ev-soon" href="#/events" data-go="events" data-evsel="bajio">' +
+          '<a class="ev-soon" href="#/event-moment" data-go="event-moment" data-evsel="bajio">' +
             '<span class="ev-date"><span class="label">Feb</span>18</span>' +
             '<span><span class="label">Registered · 18 to 19 Feb</span><h3>Infra Week Bajío</h3><span class="meta">Querétaro Centro de Congresos</span></span>' + icon('chevron') + '</a>' +
         '</div>');
@@ -176,7 +176,7 @@
           '<span class="label">Today</span>' +
           note('need', tile('compass'), '2 companies fit your need', 'Smarter railway monitoring · 08:10', true) +
           note('meeting', tile('calendar'), 'Meet GeoTrack at 14:30', 'Diego Ramos confirmed · 07:45', true) +
-          note('events', tile('qr'), 'Check-in is open', 'ConTech Connect Mexico City · 07:00', false) +
+          note('event-moment', tile('qr'), 'Check-in is open', 'ConTech Connect Mexico City · 07:00', false) +
           '<span class="label">Yesterday</span>' +
           note('match', MAYA_AVATAR, 'Maya Laurent fits your need', 'Solutions director · InfraVision AI', false) +
           note('company', tile('proof'), 'GeoTrack evidence confirmed', 'Confirmed by the client', false) +

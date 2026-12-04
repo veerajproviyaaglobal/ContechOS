@@ -1,0 +1,83 @@
+/* ConTech OS prototype: the Events list, search and filter, booking, ticket, organiser, map (4 Dec 2026).
+   Design: docs/superpowers/specs/2026-12-04-events-booking-design.md. Built on css/brand.css; only new values are variables. */
+:root {
+  --el-photo: 72px;        /* the photo tile of a list card */
+  --el-sheet-r: 21px;      /* the filter sheet's top corners */
+  --el-scrim: rgba(14, 26, 62, .38);
+}
+
+.el-home { padding-bottom: var(--space-6); }
+[data-screen="events"] { position: relative; }
+.el-h1 { font-size: var(--type-display); margin-top: var(--space-4); }
+
+/* the live card: the event you are at now, and the way into Event mode (the screen's one orange) */
+.el-now { display: grid; row-gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-3);
+  border-radius: var(--radius-card); background: var(--color-panel); border: var(--line-width) solid var(--color-line); }
+.el-live-top { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--space-3); align-items: center; width: 100%;
+  color: var(--color-text); text-align: left; cursor: pointer; }
+.el-live-top > .icon { color: var(--color-text-2); }
+.el-live-l { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-success); }
+.el-now .btn { width: 100%; }
+
+/* status tabs */
+.el-tabs { margin: var(--space-5) calc(var(--space-edge) * -1) 0; padding: 0 var(--space-edge); overflow-x: auto; scrollbar-width: none; gap: var(--space-2); }
+.el-tabs::-webkit-scrollbar { display: none; }
+.el-tabs .chip { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); }
+.el-n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  font-size: 11px; font-weight: var(--weight-strong); background: var(--color-page); color: var(--color-text); }
+.el-tabs .chip[aria-pressed="true"] .el-n { background: rgba(246, 243, 236, .18); color: var(--color-page); }
+
+/* search and filter */
+.el-search { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2); margin-top: var(--space-4); }
+.el-field { display: flex; align-items: center; gap: var(--space-2); height: var(--touch); padding: 0 var(--space-3);
+  border: var(--line-width) solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-panel); }
+.el-field .icon { width: 18px; height: 18px; color: var(--color-text-2); flex: none; }
+.el-field input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: var(--type-body); color: var(--color-text); }
+.el-field:focus-within { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.el-filter { position: relative; display: grid; place-items: center; width: var(--touch); height: var(--touch);
+  border: var(--line-width) solid var(--color-line-strong); border-radius: var(--radius-control); background: var(--color-panel); color: var(--color-text); cursor: pointer; }
+.el-badge { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px; background: var(--color-text); color: var(--color-page); font-size: 10px; font-weight: var(--weight-strong); }
+
+/* the list */
+.el-list { display: grid; row-gap: var(--space-2); margin-top: var(--space-4); }
+.el-card { display: grid; grid-template-columns: auto 1fr auto; column-gap: var(--space-3); align-items: center; width: 100%;
+  padding: var(--space-2); padding-right: var(--space-3); border-radius: var(--radius-card); background: var(--color-panel);
+  border: var(--line-width) solid var(--color-line); color: var(--color-text); text-align: left; cursor: pointer;
+  transition: opacity var(--motion-press) ease-out; }
+.el-card:active, .el-live-top:active { opacity: .6; }
+.el-photo { display: block; width: var(--el-photo); height: var(--el-photo); border-radius: var(--radius-control); overflow: hidden; background: var(--color-dark-panel); flex: none; }
+.el-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.el-text { display: grid; row-gap: 3px; min-width: 0; }
+.el-name { font-size: var(--type-data); font-weight: var(--weight-strong); line-height: 1.25; }
+.el-where { display: flex; align-items: center; gap: var(--space-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.el-where .icon { width: 14px; height: 14px; flex: none; }
+.el-off .el-photo img { filter: grayscale(1); opacity: .55; }
+.el-off .el-name { color: var(--color-text-2); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* status tags: navy or grey, never orange */
+.el-tag { align-self: start; display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 var(--space-2);
+  border-radius: 6px; font-size: 11px; font-weight: var(--weight-strong); white-space: nowrap;
+  background: var(--color-page); color: var(--color-text-2); }
+.el-tag.el-live { background: var(--color-text); color: var(--color-page); }
+.el-tag.el-booked, .el-tag.el-hosting { background: var(--color-text); color: var(--color-page); }
+.el-tag.el-cancelled { background: transparent; color: var(--color-error); box-shadow: inset 0 0 0 1px currentColor; }
+.el-tag .live-dot { width: 6px; height: 6px; }
+
+.el-empty { display: grid; justify-items: start; row-gap: var(--space-2); padding: var(--space-5) var(--space-4);
+  border: var(--line-width) dashed var(--color-line-strong); border-radius: var(--radius-card); }
+.el-empty .go { margin-top: var(--space-1); display: inline-flex; align-items: center; gap: var(--space-1); }
+
+/* the filter sheet */
+.el-sheet-wrap { position: absolute; inset: 0; z-index: 40; }
+.el-scrim { position: absolute; inset: 0; background: var(--el-scrim); animation: er-fade var(--motion-enter) ease-out both; }
+@keyframes el-up { from { transform: translateY(100%); } to { transform: none; } }
+.el-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: grid; row-gap: var(--space-3);
+  padding: var(--space-4) var(--space-edge) calc(var(--space-5) + var(--home-gap, 0px)); background: var(--color-panel);
+  border-radius: var(--el-sheet-r) var(--el-sheet-r) 0 0; animation: el-up var(--motion-enter) ease-out both; }
+.el-sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.el-x { display: grid; place-items: center; width: var(--touch); height: var(--touch); margin: calc(var(--space-2) * -1); color: var(--color-text); cursor: pointer; }
+.el-sheet .label { margin-top: var(--space-2); }
+.el-chips { flex-wrap: wrap; gap: var(--space-2); }
+.el-sheet .er-actions { margin-top: var(--space-4); }
+@media (prefers-reduced-motion: reduce) { .el-sheet, .el-scrim { animation: none; } }

@@ -75,18 +75,6 @@
   function dot() { return '<span class="live-dot" aria-hidden="true"></span>'; }
   function face(photo, name) { return '<span class="avatar">' + (photo ? img(photo, name || '') : (name || '').split(' ').map(function (w) { return w[0]; }).join('')) + '</span>'; }
 
-  /* the strip: every event you are part of, live first, then coming, then past */
-  function strip(on) {
-    return '<div class="et-strip" role="group" aria-label="Your events">' + STRIP.map(function (k) {
-      var e = EVENTS[k], st = e.moment === 'live' ? dot() + 'Live' : e.moment === 'soon' ? 'In ' + e.days + ' days' : fuLabel();
-      return '<button class="et-tile" type="button" data-evsel="' + k + '" aria-pressed="' + (k === on) + '">' +
-        '<span class="et-date"><span>' + e.mon + '</span><b>' + e.day + '</b></span>' +
-        '<span class="et-tile-text"><span class="et-tile-name">' + e.short + '</span><span class="label">' + st + '</span></span></button>';
-    }).join('') + '</div>';
-  }
-  function fuLabel() { var n = followUps(); return n ? n + (n > 1 ? ' follow-ups' : ' follow-up') : 'Past'; }
-  function followUps() { return Proto.contacts ? Proto.contacts.at(EVENTS.forum.where).filter(function (c) { return !(Proto.state.followed || {})[c.key]; }).length : 0; }
-
   /* the agenda: the event's own list, plain. Your meeting is tagged; a thin line marks now */
   function agendaRow(s) {
     return '<li class="et-row' + (s.meet ? ' meet' : '') + '">' +
@@ -185,28 +173,196 @@
       '</div>';
   }
 
-  /* ---------- events (the tab) ---------- */
+  /* ---------- every event by status: the Events tab (Veeraj, 4 Dec 2026; docs/superpowers/specs/2026-12-04-events-booking-design.md) ----------
+     The three events above keep their moment views (event-moment). The list adds events you can book, the ones you host,
+     and a cancelled one. t = days from the demo clock (2 Dec 2026), for the date filter. */
+  var LIST = [
+    { id: 'live', status: 'live', type: 'Conference', country: 'Mexico', t: 0, when: 'Wed 2 Dec', city: 'Mexico City', price: 'Free' },
+    { id: 'bajio', status: 'booked', type: 'Conference', country: 'Mexico', t: 78, when: 'Thu 18 Feb', city: 'Querétaro', price: 'Free' },
+    { id: 'forum', status: 'past', type: 'Conference', country: 'Mexico', t: -14, when: 'Wed 18 Nov', city: 'Monterrey', price: 'Free' },
+    { id: 'guad', status: 'cancelled', name: 'Pilot Day Guadalajara', short: 'Pilot Day', mon: 'Jan', day: '20', type: 'Site visit', country: 'Mexico', t: 49,
+      when: 'Wed 20 Jan', city: 'Guadalajara', place: 'Guadalajara, Mexico', photo: 'earth-excavator', alt: 'An excavator on an earthworks site', price: 'Free' },
+    { id: 'bogota', status: 'upcoming', name: 'Earthworks Field Day', short: 'Earthworks Field Day', mon: 'Dec', day: '16', type: 'Site visit', country: 'Colombia', t: 14,
+      when: 'Wed 16 Dec', dates: '16 Dec 2026', hours: '08:00 to 14:00 (COT)', city: 'Bogotá', place: 'Autopista Norte works, Bogotá', photo: 'earth-sunset', alt: 'Earthworks at sunset',
+      organiser: 'Colombia Infra Network', price: 'Free', going: 46, places: 60,
+      about: 'A morning on a live earthworks site: how the contractor monitors settlement, and what they would change. Lunch with the site team.' },
+    { id: 'monterrey', status: 'upcoming', name: 'Rail Contractors Meet-up', short: 'Rail Meet-up', mon: 'Feb', day: '5', type: 'Meet-up', country: 'Mexico', t: 65,
+      when: 'Fri 5 Feb', dates: '5 Feb 2027', hours: '18:00 to 21:00 (CST)', city: 'Monterrey', place: 'Distrito Tec, Monterrey', photo: 'rail-man', alt: 'A rail worker on the track',
+      organiser: 'Rail Mexico', price: 'Invoice from the organiser', going: 38, places: 80,
+      about: 'An evening for the contractors on the northern lines. Short talks, then tables by topic: track, earthworks, signalling.' },
+    { id: 'lima', status: 'upcoming', name: 'Andes Rail Summit', short: 'Andes Rail Summit', mon: 'Mar', day: '11', type: 'Conference', country: 'Peru', t: 99,
+      when: 'Thu 11 Mar', dates: '11 to 12 Mar 2027', hours: '09:00 to 18:00 (PET)', city: 'Lima', place: 'Centro de Convenciones de Lima', photo: 'rail-telehandler', alt: 'A telehandler on a rail site',
+      organiser: 'Peru Rail Forum', price: 'Free', going: 210, places: 400,
+      about: 'Two days on the new Andean lines: who builds them, who monitors them, and the pilots planned for 2027.' },
+    { id: 'santiago', status: 'upcoming', name: 'Monitoring Workshop', short: 'Monitoring Workshop', mon: 'Apr', day: '9', type: 'Workshop', country: 'Chile', t: 128,
+      when: 'Fri 9 Apr', dates: '9 Apr 2027', hours: '09:30 to 16:00 (CLT)', city: 'Santiago', place: 'Universidad de Chile, Santiago', photo: 'earth-silhouette', alt: 'A worker on an earthworks bank',
+      organiser: 'Chile Mining & Infra', price: 'Free', going: 24, places: 30,
+      about: 'A hands-on day with sensors, drones and survey data. Small group: bring one problem from your own site.' }
+  ];
+  var TYPES = ['Conference', 'Site visit', 'Workshop', 'Meet-up'], COUNTRIES = ['Mexico', 'Colombia', 'Peru', 'Chile'];
+  var WHEN = [['month', 'This month', 29], ['three', 'Next 3 months', 90], ['any', 'Any time', 9999]];
+  var TABS = [['booked', 'Booked'], ['upcoming', 'Upcoming'], ['hosting', 'Hosting'], ['past', 'Past']];
+
+  function booked() { return Proto.state.evBooked || (Proto.state.evBooked = {}); }
+  function hosted() {
+    return (Proto.state.hosted || []).map(function (h) {
+      return { id: h.id, status: 'hosting', name: h.name, short: h.name, type: 'Meet-up', when: h.when, city: h.where, place: h.where,
+        dates: h.when, hours: 'To be set', photo: 'rail-workers', alt: 'Rail workers on site', organiser: 'You · MetroBuild', price: 'Free',
+        going: 0, places: +h.places || 50, about: 'For ' + h.who.toLowerCase() + '. Hosted by you.' };
+    });
+  }
+  /* one record per event, whatever table it lives in: the list's own fields, filled from EVENTS for the three moment events */
+  function full(r) { var e = EVENTS[r.id]; return e ? Object.assign({}, e, r) : r; }
+  function all() { return LIST.map(full).concat(hosted()); }
+  function statusOf(e) { return e.status === 'upcoming' && booked()[e.id] ? 'booked' : e.status; }
+  Proto.evFind = function (id) { return all().filter(function (e) { return e.id === id; })[0] || null; };
+  Proto.evStatus = function (id) { var e = Proto.evFind(id); return e ? statusOf(e) : null; };
+  Proto.evBook = function (id, seats) { booked()[id] = seats || 1; };
+
+  function inTab(tab) {
+    return all().filter(function (e) {
+      var s = statusOf(e);
+      return tab === 'booked' ? (s === 'live' || s === 'booked') : tab === 'past' ? (s === 'past' || s === 'cancelled') : s === tab;
+    });
+  }
+  function filterOf() { return Proto.state.evFilter || (Proto.state.evFilter = { types: [], country: '', when: 'any' }); }
+  function filterCount() { var f = filterOf(); return f.types.length + (f.country ? 1 : 0) + (f.when !== 'any' ? 1 : 0); }
+  function matches(e) {
+    var q = (Proto.state.evQuery || '').trim().toLowerCase(), f = filterOf(), lim = WHEN.filter(function (w) { return w[0] === f.when; })[0][2];
+    if (q && (e.name + ' ' + e.city + ' ' + e.country + ' ' + e.type).toLowerCase().indexOf(q) < 0) return false;
+    if (f.types.length && f.types.indexOf(e.type) < 0) return false;
+    if (f.country && e.country !== f.country) return false;
+    return e.t <= lim;
+  }
+
+  var TAG = { live: 'Live', booked: 'Booked', hosting: 'Hosting', past: 'Attended', cancelled: 'Cancelled' };
+  function card(e) {
+    var s = statusOf(e), tag = s === 'upcoming' ? (e.price === 'Free' ? 'Free' : 'Invoice') : TAG[s];
+    return '<button class="el-card' + (s === 'cancelled' ? ' el-off' : '') + '" type="button" data-open="' + e.id + '">' +
+      '<span class="el-photo">' + img(e.photo, e.alt) + '</span>' +
+      '<span class="el-text"><span class="label">' + e.when + ' · ' + e.type + '</span>' +
+        '<span class="el-name">' + e.name + '</span>' +
+        '<span class="cap el-where">' + icon('pin') + e.city + (s === 'upcoming' && e.going ? ' · ' + e.going + ' going' : '') + '</span></span>' +
+      '<span class="el-tag el-' + s + '">' + (s === 'live' ? dot() : '') + tag + '</span></button>';
+  }
+  function liveCard() {
+    var e = full(LIST[0]);
+    return '<section class="el-now" aria-label="Live now">' +
+      '<button class="el-live-top" type="button" data-open="live"><span class="el-photo">' + img(e.photo, e.alt) + '</span>' +
+        '<span class="el-text"><span class="label el-live-l">' + dot() + 'Live now · Day 1 of 2</span><span class="el-name">' + e.name + '</span>' +
+        '<span class="cap">' + e.place + '</span></span>' + icon('chevron') + '</button>' +
+      '<button class="btn btn-primary" type="button" data-go="event-mode">' + icon('users') + 'Event mode</button></section>';
+  }
+  function tabsHtml(on) {
+    return '<div class="chips el-tabs" role="group" aria-label="Your events">' + TABS.map(function (t) {
+      var n = t[0] === 'upcoming' ? inTab('upcoming').filter(matches).length : inTab(t[0]).length;
+      return '<button class="chip" type="button" data-evtab="' + t[0] + '" aria-pressed="' + (t[0] === on) + '">' + t[1] +
+        (n ? ' <span class="el-n">' + n + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function listHtml(tab) {
+    var list = inTab(tab);
+    if (tab === 'upcoming') list = list.filter(matches);
+    if (tab === 'past') list.sort(function (a, b) { return b.t - a.t; }); else list.sort(function (a, b) { return a.t - b.t; });
+    if (list.length) return list.map(card).join('');
+    if (tab === 'upcoming') return '<div class="el-empty"><p class="et-title">No events match</p><p class="cap">Try other words, or clear the filters.</p>' +
+      '<button class="go" type="button" data-clear>Clear search and filters</button></div>';
+    if (tab === 'hosting') return '<div class="el-empty"><p class="et-title">You are not hosting yet</p><p class="cap">A site visit, a meet-up or a talk. We invite the people it fits.</p>' +
+      '<a class="go" href="#/create-event" data-go="create-event">' + icon('plus') + 'Create an event</a></div>';
+    return '<div class="el-empty"><p class="cap">Nothing here yet.</p></div>';
+  }
+  function searchHtml() {
+    var n = filterCount();
+    return '<div class="el-search"><label class="el-field">' + icon('search') +
+      '<input type="search" placeholder="Search events, cities, types" aria-label="Search events" value="' + (Proto.state.evQuery || '').replace(/"/g, '&quot;') + '"></label>' +
+      '<button class="el-filter" type="button" data-filter aria-label="Filter' + (n ? ', ' + n + ' on' : '') + '">' + icon('nx-sliders') + (n ? '<span class="el-badge">' + n + '</span>' : '') + '</button></div>';
+  }
+  function bodyHtml(tab) { return (tab === 'upcoming' ? searchHtml() : '') + '<div class="el-list" aria-live="polite">' + listHtml(tab) + '</div>'; }
+
+  /* the filter sheet: type, country, when. Apply runs it; Reset clears it */
+  function sheetHtml() {
+    var f = filterOf();
+    function chip(group, v, label, on) { return '<button class="chip" type="button" data-f="' + group + '" data-v="' + v + '" aria-pressed="' + on + '">' + label + '</button>'; }
+    return '<div class="el-scrim" data-close></div><div class="el-sheet" role="dialog" aria-modal="true" aria-label="Filter events">' +
+      '<div class="el-sheet-head"><h2 class="et-title">Filter</h2><button class="el-x" type="button" data-close aria-label="Close">' + icon('x') + '</button></div>' +
+      '<p class="label">Type</p><div class="chips el-chips" data-multi>' + TYPES.map(function (t) { return chip('type', t, t, f.types.indexOf(t) > -1); }).join('') + '</div>' +
+      '<p class="label">Country</p><div class="chips el-chips" data-multi>' + COUNTRIES.map(function (c) { return chip('country', c, c, f.country === c); }).join('') + '</div>' +
+      '<p class="label">When</p><div class="chips el-chips" data-multi>' + WHEN.map(function (w) { return chip('when', w[0], w[1], f.when === w[0]); }).join('') + '</div>' +
+      '<div class="er-actions"><button class="btn btn-secondary" type="button" data-reset>Reset</button><button class="btn btn-dark" type="button" data-apply>Apply</button></div></div>';
+  }
+
   Proto.screen('events', {
     tab: 'events',
     render: function () {
-      var k = sel(), e = EVENTS[k];
-      return page('et-home', Proto.header({}) + strip(k) +
-        '<div class="et-moment">' + (k === 'live' ? liveView(e) : k === 'soon' || e.moment === 'soon' ? soonView(e) : pastView(e)) + '</div>');
+      var tab = Proto.state.evTab || 'booked';
+      return page('el-home', Proto.header({}) + '<h1 class="disp el-h1">Events</h1>' + liveCard() + tabsHtml(tab) +
+        '<div class="el-body">' + bodyHtml(tab) + '</div>');
     },
     mount: function (root) {
-      showTile(root);
+      var box = root.querySelector('.el-body');
+      function tab() { return Proto.state.evTab || 'booked'; }
+      function counts() { var t = root.querySelector('.el-tabs'); t.outerHTML = tabsHtml(tab()); }
+      function refresh(all) {
+        if (all) { box.innerHTML = bodyHtml(tab()); wire(); }
+        else box.querySelector('.el-list').innerHTML = listHtml(tab());
+        counts();
+      }
+      function wire() {
+        var q = box.querySelector('input[type="search"]');
+        if (q) q.addEventListener('input', function () { Proto.state.evQuery = q.value; refresh(false); });
+      }
+      var sheet = null, draft = null;
+      function openSheet() {
+        draft = JSON.parse(JSON.stringify(filterOf()));
+        sheet = document.createElement('div'); sheet.className = 'el-sheet-wrap'; sheet.innerHTML = sheetHtml();
+        root.appendChild(sheet);
+        sheet.addEventListener('click', function (e) {
+          var c = e.target.closest('[data-f]');
+          if (c) {
+            var g = c.getAttribute('data-f'), v = c.getAttribute('data-v');
+            if (g === 'type') { var i = draft.types.indexOf(v); if (i > -1) draft.types.splice(i, 1); else draft.types.push(v); }
+            else if (g === 'country') draft.country = draft.country === v ? '' : v;
+            else draft.when = v;
+            sheet.querySelectorAll('[data-f]').forEach(function (b) {
+              var gg = b.getAttribute('data-f'), vv = b.getAttribute('data-v');
+              b.setAttribute('aria-pressed', String(gg === 'type' ? draft.types.indexOf(vv) > -1 : gg === 'country' ? draft.country === vv : draft.when === vv));
+            });
+            return;
+          }
+          if (e.target.closest('[data-reset]')) { draft = { types: [], country: '', when: 'any' }; Proto.state.evFilter = draft; closeSheet(); return; }
+          if (e.target.closest('[data-apply]')) { Proto.state.evFilter = draft; closeSheet(); return; }
+          if (e.target.closest('[data-close]')) { sheet.remove(); sheet = null; }
+        });
+      }
+      function closeSheet() { sheet.remove(); sheet = null; refresh(true); }
+
+      wire();
       root.addEventListener('click', function (ev) {
-        var t = ev.target.closest('[data-evsel]');
-        if (t) {
-          Proto.state.evSel = t.getAttribute('data-evsel');
-          var e = EVENTS[sel()];
-          root.querySelectorAll('[data-evsel]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
-          var box = root.querySelector('.et-moment');
-          box.innerHTML = e.moment === 'live' ? liveView(e) : e.moment === 'soon' ? soonView(e) : pastView(e);
-          box.classList.remove('et-swap'); void box.offsetWidth; box.classList.add('et-swap');
-          t.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
-          return;
-        }
+        var t = ev.target.closest('[data-evtab]');
+        if (t) { Proto.state.evTab = t.getAttribute('data-evtab'); refresh(true); return; }
+        if (ev.target.closest('[data-filter]')) { openSheet(); return; }
+        if (ev.target.closest('[data-clear]')) { Proto.state.evQuery = ''; Proto.state.evFilter = null; refresh(true); return; }
+        var o = ev.target.closest('[data-open]');
+        if (!o) return;
+        var id = o.getAttribute('data-open'), e = Proto.evFind(id), s = statusOf(e);
+        if (EVENTS[id]) { Proto.state.evSel = id; Proto.go('event-moment'); }
+        else if (s === 'cancelled') Proto.go('event-state-cancelled');
+        else { Proto.state.evOpen = id; Proto.go('event'); }
+      });
+      return function () { if (sheet) sheet.remove(); };
+    }
+  });
+
+  /* ---------- event-moment: one event at the moment you are in it (before, during, after) ---------- */
+  Proto.screen('event-moment', {
+    tab: 'events',
+    render: function () {
+      var k = sel(), e = EVENTS[k];
+      return page('et-home', Proto.header({ back: true, title: e.short }) +
+        '<div class="et-moment">' + (e.moment === 'live' ? liveView(e) : e.moment === 'soon' ? soonView(e) : pastView(e)) + '</div>');
+    },
+    mount: function (root) {
+      root.addEventListener('click', function (ev) {
         var dk = ev.target.closest('[data-evdeck]');
         if (dk) Proto.state.evDeck = dk.getAttribute('data-evdeck');
         var c = ev.target.closest('[data-contact]');
@@ -218,16 +374,12 @@
           Proto.state.followed[key] = true;
           Proto.toast('Follow-up sent to ' + f.closest('.et-frow').querySelector('.et-title').textContent.split(' ')[0] + '. It lands in your messages.');
           root.querySelector('.et-moment').innerHTML = pastView(EVENTS.forum);
-          root.querySelector('[data-evsel="forum"] .label').textContent = fuLabel();
         }
       });
     }
   });
-  /* the recap has no screen of its own: it is the tab on a past event (Home and notices open it here) */
-  function showTile(root) { var t = root.querySelector('[data-evsel][aria-pressed="true"]'); if (t) t.parentElement.scrollLeft = t.offsetLeft - t.parentElement.offsetLeft - 21; }
-  Proto.screen('event-recap', { tab: 'events', render: function () { Proto.state.evSel = 'forum'; return Proto.screens.events.render(); }, mount: function (r) { return Proto.screens.events.mount(r); } });
-
-  Proto.screen('event-soon', { tab: 'events', render: function () { Proto.state.evSel = 'bajio'; return Proto.screens.events.render(); }, mount: function (r) { return Proto.screens.events.mount(r); } });
+  Proto.screen('event-recap', { tab: 'events', render: function () { Proto.state.evSel = 'forum'; return Proto.screens['event-moment'].render(); }, mount: function (r) { return Proto.screens['event-moment'].mount(r); } });
+  Proto.screen('event-soon', { tab: 'events', render: function () { Proto.state.evSel = 'bajio'; return Proto.screens['event-moment'].render(); }, mount: function (r) { return Proto.screens['event-moment'].mount(r); } });
   /* each Figma state has its own address too, so the jump list can open it */
   ['checkin', 'full', 'cancelled', 'slots'].forEach(function (k) {
     Proto.screen('event-state-' + k, { tab: null, render: function () { Proto.state.evState = k; return Proto.screens['event-state'].render(); }, mount: function (r) { return Proto.screens['event-state'].mount(r); } });
@@ -359,11 +511,11 @@
 
   function checkinAction(k) {
     if (k !== 'live') return '<p class="cap ev-hint">' + (k === 'bajio' ? 'Show this at the door on 18 Feb. Staff scan it and you are in.' : 'This pass was used on 18 Nov.') + '</p>' +
-      '<button class="btn btn-primary" type="button" data-go="events">Back to the event' + icon('arrow') + '</button>';
+      '<button class="btn btn-primary" type="button" data-go="event-moment">Back to the event' + icon('arrow') + '</button>';
     return state.checkedIn
       ? '<p class="ev-done er-in"><span class="er-ok">' + icon('check') + '</span><span><span class="data">Checked in at 09:12</span>' +
         '<span class="cap">Show this code if staff ask for it.</span></span></p>' +
-        '<button class="btn btn-primary er-in" type="button" data-go="events">Back to the event' + icon('arrow') + '</button>'
+        '<button class="btn btn-primary er-in" type="button" data-go="event-moment">Back to the event' + icon('arrow') + '</button>'
       : '<p class="cap ev-hint">Show this at the door: staff scan it and you are in. No staff at the door? Check in yourself.</p>' +
         '<button class="btn btn-primary" type="button" data-checkin>Check in myself</button>' +
         '<button class="go et-problem" type="button" data-go="event-state" data-state="checkin">Check-in did not work?</button>';
@@ -400,7 +552,7 @@
         var b = e.target.closest('[data-do]');
         if (!b) return;
         var d = b.getAttribute('data-do');
-        if (d === 'retry') { state.checkedIn = true; Proto.state.evSel = 'live'; Proto.toast('You are checked in'); Proto.go('events'); }
+        if (d === 'retry') { state.checkedIn = true; Proto.state.evSel = 'live'; Proto.toast('You are checked in'); Proto.go('event-moment'); }
         else if (d === 'wait') { Proto.toast('You are on the waiting list. We will tell you if a place opens.'); Proto.go('events'); }
         else if (d === 'message') { Proto.contacts.open('maya'); }
         else if (d === 'back') { Proto.state.meetPick = true; Proto.back(); }   /* the times open again */
