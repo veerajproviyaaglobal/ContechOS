@@ -81,6 +81,14 @@
     document.body.insertBefore(holder.firstChild, document.body.firstChild);
     defs = document.querySelector('svg.defs defs');
     pendingIcons = '';
+    latestWins();
+  }
+  /* two symbols with one id: the one added last wins (the icon pack in js/icons.js loads after every screen) */
+  function latestWins() {
+    var seen = {}, all = defs.querySelectorAll('symbol[id]');
+    for (var n = all.length - 1; n >= 0; n--) {
+      if (seen[all[n].id]) all[n].parentNode.removeChild(all[n]); else seen[all[n].id] = true;
+    }
   }
 
   /* ---------- registry and state ---------- */
@@ -279,7 +287,11 @@
       holder.innerHTML = '<svg xmlns="' + NS + '"><defs>' + svg + '</defs></svg>';
       var src = holder.querySelector('defs');
       while (src.firstChild) defs.appendChild(src.firstChild);
+      latestWins();
     },
+
+    /* the bottom bar's five drawings; js/icons.js (the icon pack) replaces them */
+    navIcons: NAV_ICONS,
 
     toast: function (text) {
       var el = document.getElementById('toast');

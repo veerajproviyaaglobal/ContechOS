@@ -72,7 +72,8 @@
 
 - **Big Shoulders Display:** weight 800, capitals only, 28 px and up only, line height 0.96.
 - **Instrument Sans:** everything at 21 px and below. Weights 400, 500, 600.
-- Both are open licence (SIL OFL). Icons: Lucide (ISC).
+- Both are open licence (SIL OFL).
+- **Icons: the ConTech OS icon pack** (4 Dec 2026, from Veeraj's reference: simple, modern, minimal), drawn for this app and replacing Lucide. 41 drawings under 45 names: 24 grid, live area 3 to 21, line 2, round ends and joins, soft 2.5 to 4 corners. Navy or grey; orange only on the main action. Source `prototype/js/icons.js`; sheet `design/icons/icon-sheet.html`.
 - **One huge line per top-level screen.** Sub-screens use a normal title.
 - Sentence case everywhere except Big Shoulders Display and labels. No emoji.
 

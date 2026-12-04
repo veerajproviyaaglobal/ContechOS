@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConTech OS icon pack</title>
+<style>
+  @font-face { font-family: "Instrument Sans"; font-weight: 400 600; src: url(../../prototype/assets/fonts/instrument-sans-latin.woff2) format("woff2"); }
+  @font-face { font-family: "Roboto Flex"; font-weight: 700; src: url(../../prototype/assets/fonts/roboto-flex-display-latin.woff2) format("woff2"); }
+  :root { --page: #F6F3EC; --panel: #FFFFFF; --text: #0E1A3E; --text-2: #4A5363; --text-3: #626B79; --line: #DCD7CB; --action: #FF5A1F; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--text); font: 15px/1.45 "Instrument Sans", "Helvetica Neue", Arial, sans-serif; padding: 55px 34px 89px; }
+  main { max-width: 1040px; margin: 0 auto; }
+  .label { font-size: 11px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--text-3); }
+  h1 { font-family: "Roboto Flex", "Arial Narrow", sans-serif; font-weight: 700; font-stretch: 85%; text-transform: uppercase;
+    font-size: 72px; line-height: .9; letter-spacing: -.015em; margin-top: 13px; }
+  .lead { max-width: 60ch; margin-top: 21px; color: var(--text-2); font-size: 17px; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; margin-top: 34px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; }
+  .rules div { background: var(--panel); padding: 13px 21px 21px; }
+  .rules b { display: block; margin-top: 5px; font-size: 17px; font-weight: 600; }
+  h2 { margin-top: 55px; padding-bottom: 13px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 13px; margin-top: 21px; }
+  .tile { background: var(--panel); border-radius: 13px; padding: 21px 13px 13px; display: grid; justify-items: center; row-gap: 8px; text-align: center;
+    box-shadow: 0 1px 2px rgba(14,26,62,.05), 0 5px 13px rgba(14,26,62,.05); }
+  .tile .big { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgba(14,26,62,.06); }
+  .ic { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tile .small { display: flex; gap: 13px; align-items: center; color: var(--text-2); }
+  .tile .small .ic { width: 20px; height: 20px; }
+  .tile .small .ic.s16 { width: 16px; height: 16px; }
+  .tile code { font: 600 13px/1.2 "Instrument Sans", sans-serif; }
+  .tile p { font-size: 12px; line-height: 1.3; color: var(--text-3); }
+  .alias { font-size: 11px; color: var(--text-3); }
+  /* the bottom bar row: off and on */
+  .nav-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 13px; margin-top: 21px; }
+  .nav-demo .tile { grid-template-columns: 1fr 1fr; justify-items: center; align-items: center; }
+  .nav-demo .tile code, .nav-demo .tile p { grid-column: 1 / -1; }
+  .nav-ic { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--text-3); }
+  .nav-ic .solid { fill: transparent; }
+  .on .nav-ic { color: var(--text); }
+  .on .nav-ic .solid { fill: currentColor; }
+  .on .nav-ic .cut { stroke: var(--panel); }
+  .on .nav-ic .cut-fill { fill: var(--panel); }
+  .create { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--action); color: var(--text); }
+  .create .nav-ic { color: var(--text); width: 22px; height: 22px; stroke-width: 2.6; }
+  .state { font-size: 10px; color: var(--text-3); }
+  footer { margin-top: 55px; color: var(--text-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="label">ConTech OS · Design · 4 Dec 2026</p>
+  <h1>The icon pack</h1>
+  <p class="lead">One family of simple, rounded line icons, drawn for ConTech OS from Veeraj's reference. Each icon keeps the meaning of the one it replaced, so the app's screens did not change. Source: <code>prototype/js/icons.js</code>.</p>
+  <div class="rules">
+    <div><span class="label">Grid</span><b>24 × 24, live area 3–21</b></div>
+    <div><span class="label">Line</span><b>2 px, round ends and joins</b></div>
+    <div><span class="label">Corners</span><b>Soft, 2.5 to 4</b></div>
+    <div><span class="label">Colour</span><b>Navy or grey; orange only on the main action</b></div>
+    <div><span class="label">Sizes</span><b>16, 20, 24, 28</b></div>
+  </div>
+
+  <h2>Bottom bar · off and on</h2>
+  <div class="nav-demo" id="nav"></div>
+  <div id="groups"></div>
+  <footer><span id="count"></span> · Built for the ConTech OS prototype. Open this page from the repo folder (double-click) or through a local server.</footer>
+</main>
+<script src="../../prototype/js/icons.js"></script>
+<script>
+  (function () {
+    var data = window.ContechIcons;
+    if (!data) { document.getElementById('groups').innerHTML = '<p class="lead">Could not load prototype/js/icons.js.</p>'; return; }
+    var svg = function (body, cls) { return '<svg class="' + (cls || 'ic') + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>'; };
+
+    var NAMES = { home: 'Home', compass: 'Discover', plus: 'Create', calendar: 'Events', shield: 'REX' };
+    document.getElementById('nav').innerHTML = Object.keys(NAMES).map(function (k) {
+      if (k === 'plus') return '<div class="tile"><span class="create">' + svg(data.nav[k], 'nav-ic') + '</span><span class="create" style="box-shadow:0 0 0 2px #fff,0 0 0 4px #0E1A3E">' + svg(data.nav[k], 'nav-ic') + '</span><code>' + NAMES[k] + '</code><p>The one orange, off and on</p></div>';
+      return '<div class="tile">' + '<span>' + svg(data.nav[k], 'nav-ic') + '</span><span class="on">' + svg(data.nav[k], 'nav-ic') + '</span>' +
+        '<code>' + NAMES[k] + '</code><p>Off · on</p></div>';
+    }).join('');
+
+    /* one tile per drawing; names that share a drawing are shown together */
+    var groups = [], byGroup = {}, seen = {};
+    data.pack.forEach(function (i) {
+      var key = i[1] + '|' + i[3];
+      if (seen[key]) { seen[key].aliases.push(i[0]); return; }
+      var item = { id: i[0], use: i[2], body: i[3], aliases: [] };
+      seen[key] = item;
+      if (!byGroup[i[1]]) { byGroup[i[1]] = []; groups.push(i[1]); }
+      byGroup[i[1]].push(item);
+    });
+    var drawings = 0;
+    document.getElementById('groups').innerHTML = groups.map(function (g) {
+      return '<h2>' + g + ' · ' + byGroup[g].length + '</h2><div class="grid">' + byGroup[g].map(function (it) {
+        drawings++;
+        return '<div class="tile"><span class="big">' + svg(it.body) + '</span>' +
+          '<span class="small">' + svg(it.body) + svg(it.body, 'ic s16') + '</span>' +
+          '<code>' + it.id + '</code><p>' + it.use + '</p>' +
+          (it.aliases.length ? '<span class="alias">also: ' + it.aliases.join(', ') + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+    }).join('');
+    document.getElementById('count').textContent = drawings + ' drawings, ' + data.pack.length + ' names';
+  })();
+</script>
+</body>
+</html>

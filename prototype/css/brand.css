@@ -79,7 +79,7 @@
   --focus-width: 2px;
   --focus-offset: 3px;
   --icon-size: 21px;
-  --icon-stroke: 2.25;   /* heavier than Lucide's default: Veeraj found 1.6 too thin, 4 Dec 2026 */
+  --icon-stroke: 2;      /* the ConTech icon pack (js/icons.js), 4 Dec 2026: softer than 2.25, heavier than the 1.6 Veeraj found too thin */
   --control-height: 55px;
   --touch: 44px;
   --nav-height: 56px;
