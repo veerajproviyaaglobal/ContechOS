@@ -137,14 +137,30 @@
       read: [['what', 'What worked'], ['project', 'Project'], ['measure', 'Measured'], ['source', 'Source'], ['who', 'Confirms it'], ['audience', 'Visible to'], ['back', 'In return']],
       done: { title: 'Sent to<br>confirm.', text: 'Once {who} confirms, it turns Silver: client-confirmed. Until then it shows as self-declared.',
         cta: 'See it in your proof', go: 'rex' }
+    },
+    /* an event you host (Veeraj, 4 Dec 2026; design in docs/superpowers/specs/2026-12-04-events-booking-design.md) */
+    event: {
+      icon: 'calendar',
+      steps: [
+        { key: 'what', q: 'What is the event?', hint: 'A meet-up, a site visit or a talk. Name it in a line.',
+          tries: ['Site visit: Querétaro rail corridor', 'Meet-up: earthworks monitoring', 'Talk: pilots that end in a contract'] },
+        { key: 'when', q: 'When is it?', hint: 'A date, or roughly when.', tries: ['Next week', '15 Jan 2027', 'This quarter'] },
+        { key: 'where', skipIf: 'place', q: 'Where?', hint: 'The venue or the city. Online works too.', tries: ['Querétaro, Mexico', 'Mexico City', 'Online'] },
+        { key: 'who', q: 'Who is it for?', hint: 'We invite the people it fits.', tries: ['Rail contractors', 'Earthworks teams', 'Anyone in the network'] },
+        { key: 'places', q: 'How many places?', hint: 'We close booking when it is full.', tries: ['20', '50', '100'] }
+      ],
+      read: [['what', 'Event'], ['when', 'When'], ['where', 'Where'], ['who', 'For'], ['places', 'Places']],
+      done: { title: 'Your event<br>is live.', text: 'It is in Events under Hosting. We invite the people it fits, and you see who books.',
+        cta: 'See it in Events', go: 'events' }
     }
   };
-  var ORDER = ['need', 'offer', 'proof'];
+  var ORDER = ['need', 'offer', 'proof', 'event'];
   /* the card each route makes (Veeraj, 4 Dec 2026: "the card builds itself") */
   var CARD = {
     need:  { name: 'A need', line: 'A problem to solve on site', type: 'Need', ph: 'Your need, in one line', post: 'Post the need', live: 'Live' },
     offer: { name: 'An offer', line: 'What your team can deliver', type: 'Offer', ph: 'Your offer, in one line', post: 'Post the offer', live: 'Live' },
-    proof: { name: 'Field proof', line: 'A result you can show', type: 'Field proof', ph: 'The result, in one line', post: 'Send to confirm', live: 'Waiting to confirm' }
+    proof: { name: 'Field proof', line: 'A result you can show', type: 'Field proof', ph: 'The result, in one line', post: 'Send to confirm', live: 'Waiting to confirm' },
+    event: { name: 'An event', line: 'A meet-up, site visit or talk', type: 'Event', ph: 'Your event, in one line', post: 'Post the event', live: 'Live' }
   };
 
   /* the flow's state lives with the demo session, so Back from a result returns to where you were */
@@ -350,12 +366,18 @@
         if ((t = e.target.closest('[data-edit]'))) { g.from = 'read'; g.stage = 'ask'; g.step = +t.getAttribute('data-edit'); show(); return; }
         if (e.target.closest('[data-confirm]')) {
           if (g.route === 'proof' && Proto.rex) Proto.rex.add(g.answers);   /* it joins Your proof, waiting for the client */
+          if (g.route === 'event') {   /* it joins Events, under Hosting */
+            var a = g.answers, hosted = Proto.state.hosted || (Proto.state.hosted = []);
+            hosted.unshift({ id: 'host' + (hosted.length + 1), name: a.what, when: a.when || 'Date to be set', where: a.where || 'Place to be set',
+              who: a.who || 'Anyone in the network', places: a.places || '50' });
+          }
           think(900, function () { g.stage = 'done'; });
           return;
         }
         if (e.target.closest('[data-result]')) {
           var d = ROUTES[g.route].done;
           if (g.route === 'need') Proto.state.need = g.answers.what;
+          if (g.route === 'event') Proto.state.evTab = 'hosting';
           var go = d.go; reset(); Proto.go(go); return;
         }
         if (e.target.closest('[data-again]')) { reset(); show(); }
