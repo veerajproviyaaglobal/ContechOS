@@ -99,10 +99,183 @@
   /* a held pop-up shows on the next screen; the bell count is redrawn with every screen anyway */
   window.addEventListener('hashchange', function () { setTimeout(pump, 350); });
 
+  /* =========================================================================================================
+     Part 2: one Connect sheet for every Connect in the app, the chat picker, and the private chat (Veeraj, 4 Dec 2026)
+     A person: { key, name, role, company, photo?, live?, connectLabel?, connectNote?, connect: function }
+     ========================================================================================================= */
+  function first(p) { return p.name.replace('Dr. ', '').split(' ')[0]; }
+  function face(p) {
+    return '<span class="avatar">' + (p.photo ? '<img alt="" src="' + Proto.photo(p.photo) + '">'
+      : p.name.replace('Dr. ', '').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2)) + '</span>';
+  }
+
+  /* the community chats you can invite someone to (demo). Member counts say how big a room is, not how popular */
+  var CHATS = [
+    { id: 'rail-mx', name: 'Rail monitoring · Mexico', members: 412, about: 'Settlement, track and slope monitoring on Mexican rail' },
+    { id: 'earth', name: 'Earthworks & ground risk', members: 268, about: 'Cuttings, embankments and what the ground does' },
+    { id: 'smart-latam', name: 'Smart sites · Latin America', members: 590, about: 'Sensors, data and site tools across the region' },
+    { id: 'pilots', name: 'Pilots that end in contracts', members: 137, about: 'How to run a pilot a client goes on to buy' }
+  ];
+  /* chats a person is already in (demo), so they cannot be invited twice */
+  var ALREADY = { diego: ['rail-mx'], maya: ['smart-latam'], rosa: ['earth'] };
+  function chatInvites(key) { var all = S.chatInvites || (S.chatInvites = {}); return all[key] || []; }
+  function setChatInvites(key, ids) { (S.chatInvites || (S.chatInvites = {}))[key] = ids; }
+
+  /* one bottom sheet at a time, inside the phone, over the screen */
+  function closeSheet() { var w = document.querySelector('.so-wrap'); if (w) w.remove(); }
+  function openSheet(label, inner, onClick) {
+    closeSheet();
+    var host = document.querySelector('#app .screen') || document.getElementById('phone');
+    var w = document.createElement('div');
+    w.className = 'so-wrap';
+    w.innerHTML = '<div class="so-scrim" data-so-close></div><div class="so-sheet" role="dialog" aria-modal="true" aria-label="' + esc(label) + '">' +
+      '<div class="so-head"><h2 class="so-title">' + esc(label) + '</h2><button class="so-x" type="button" data-so-close aria-label="Close">' + icon('x') + '</button></div>' +
+      inner + '</div>';
+    host.appendChild(w);
+    w.addEventListener('click', function (e) {
+      if (e.target.closest('[data-so-close]')) { closeSheet(); return; }
+      onClick(e, w);
+    });
+    return w;
+  }
+  window.addEventListener('hashchange', closeSheet);
+
+  /* Connect · Message privately · Invite to chats */
+  function connectSheet(p, opts) {
+    opts = opts || {};
+    var n = chatInvites(p.key).length;
+    var row = function (k, ic, title, note) {
+      return '<button class="so-row" type="button" data-so="' + k + '"><span class="note-icon">' + icon(ic) + '</span>' +
+        '<span class="so-what"><span class="so-row-t">' + title + '</span><span class="cap">' + note + '</span></span>' + icon('chevron') + '</button>';
+    };
+    openSheet('Connect with ' + first(p),
+      '<div class="so-who">' + face(p) + '<span class="so-what"><span class="so-row-t">' + esc(p.name) + '</span><span class="cap">' + esc(p.role) + (p.company ? ' · ' + esc(p.company) : '') + '</span></span></div>' +
+      '<div class="so-rows">' +
+        row('connect', p.live ? 'nfc' : 'users', esc(p.connectLabel || 'Connect'), esc(p.connectNote || 'Send ' + first(p) + ' a connection request')) +
+        row('dm', 'message', 'Message privately', 'A one-to-one chat with ' + esc(first(p))) +
+        row('chats', 'users', 'Invite to chats', n ? 'Invited to ' + n + ' chat' + (n > 1 ? 's' : '') + ' · change' : 'Pick community chats to add ' + esc(first(p)) + ' to') +
+      '</div>',
+      function (e) {
+        var b = e.target.closest('[data-so]'); if (!b) return;
+        var k = b.getAttribute('data-so');
+        closeSheet();
+        if (k === 'connect' && p.connect) p.connect();
+        if (k === 'dm') openDm(p);
+        if (k === 'chats') inviteSheet(p, opts);
+      });
+  }
+
+  /* the chat picker: tick the chats, then Invite. Opening it again shows what you already invited them to */
+  function inviteSheet(p, opts) {
+    opts = opts || {};
+    var list = (opts.eventChat ? [opts.eventChat] : []).concat(CHATS);
+    var had = S.chatInvites && S.chatInvites[p.key];
+    var ticked = had ? had.slice() : (opts.eventChat ? [opts.eventChat.id] : []);
+    var inAlready = ALREADY[p.key] || [];
+    function rows() {
+      return list.map(function (c) {
+        var inIt = inAlready.indexOf(c.id) > -1, on = ticked.indexOf(c.id) > -1;
+        return '<button class="so-chat" type="button" data-chat="' + c.id + '" role="checkbox" aria-checked="' + on + '"' + (inIt ? ' disabled' : '') + '>' +
+          '<span class="so-tick" aria-hidden="true">' + icon('check') + '</span>' +
+          '<span class="so-what"><span class="so-row-t">' + esc(c.name) + '</span><span class="cap">' + (inIt ? 'Already in' : c.members + ' members · ' + esc(c.about)) + '</span></span></button>';
+      }).join('');
+    }
+    function btn() {
+      var n = ticked.length, back = !n && had && had.length;
+      return '<button class="btn btn-dark" type="button" data-so-send' + (n || back ? '' : ' disabled') + '>' +
+        (back ? 'Take back the invite' : n ? 'Invite to ' + n + ' chat' + (n > 1 ? 's' : '') : 'Pick a chat') + '</button>';
+    }
+    openSheet('Invite ' + first(p) + ' to chats',
+      '<p class="cap so-lead">' + esc(first(p)) + ' gets an invite and joins when they accept.</p><div class="so-chats">' + rows() + '</div><div class="so-foot">' + btn() + '</div>',
+      function (e, w) {
+        var c = e.target.closest('[data-chat]');
+        if (c && !c.disabled) {
+          var id = c.getAttribute('data-chat'), i = ticked.indexOf(id);
+          if (i > -1) ticked.splice(i, 1); else ticked.push(id);
+          c.setAttribute('aria-checked', String(i < 0));
+          w.querySelector('.so-foot').innerHTML = btn();
+          return;
+        }
+        var s = e.target.closest('[data-so-send]');
+        if (s && !s.disabled) {
+          setChatInvites(p.key, ticked.slice());
+          closeSheet();
+          var n = ticked.length;
+          Proto.toast(n ? first(p) + ' is invited to ' + (n === 1 ? list.filter(function (x) { return x.id === ticked[0]; })[0].name : n + ' chats') + '.' : 'Invite taken back.');
+          if (opts.onDone) opts.onDone(ticked.slice());
+        }
+      });
+  }
+
+  /* ---------- the private chat: one screen for anyone, opened with the person ---------- */
+  function dms(key) { var all = S.dms || (S.dms = {}); return all[key] || (all[key] = []); }
+  function openDm(p) { S.dmWith = p; Proto.go('dm'); }
+  function now() { var d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function bubble(m) { return '<li class="nx-msg nx-msg-' + m.from + '"><p>' + esc(m.text) + '</p><span class="cap">' + m.at + '</span></li>'; }
+
+  Proto.screen('dm', {
+    tab: null,
+    render: function () {
+      var p = S.dmWith || { key: 'maya', name: 'Maya Laurent', role: 'Solutions director', company: 'InfraVision AI', photo: 'maya' };
+      var t = dms(p.key);
+      return '<div class="app-body nx nx-chat so-dm">' + Proto.header({ back: true, title: p.name }) +
+        '<p class="cap so-dm-who">' + esc(p.role) + (p.company ? ' · ' + esc(p.company) : '') + ' · Private chat</p>' +
+        '<div class="nx-thread" data-thread>' +
+          '<p class="label nx-day">' + (t.length ? 'Today' : 'No messages yet') + '</p>' +
+          (t.length ? '' : '<p class="nx-sub nx-empty">Start the conversation with ' + esc(first(p)) + '.</p>') +
+          '<ul class="nx-msgs" data-msgs>' + t.map(bubble).join('') + '</ul></div>' +
+        '<form class="nx-send" data-send><div class="field"><label class="sr" for="so-msg">Message</label>' +
+          '<input id="so-msg" type="text" autocomplete="off" placeholder="Write to ' + esc(first(p)) + '"></div>' +
+          '<button class="btn btn-primary btn-square" type="submit" aria-label="Send">' + icon('arrow') + '</button></form></div>';
+    },
+    mount: function (root) {
+      var p = S.dmWith || { key: 'maya', name: 'Maya Laurent' }, t = dms(p.key);
+      var thread = root.querySelector('[data-thread]'), input = root.querySelector('#so-msg');
+      function add(m) {
+        t.push(m);
+        if (!document.body.contains(thread)) return;
+        var empty = root.querySelector('.nx-empty');
+        if (empty) { empty.remove(); root.querySelector('.nx-day').textContent = 'Today'; }
+        root.querySelector('[data-msgs]').insertAdjacentHTML('beforeend', bubble(m));
+        thread.scrollTop = thread.scrollHeight;
+      }
+      thread.scrollTop = thread.scrollHeight;
+      root.querySelector('[data-send]').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = input.value.trim(); if (!text) { input.focus(); return; }
+        var firstOne = !t.some(function (m) { return m.from === 'me'; });
+        add({ from: 'me', at: now(), text: text });
+        input.value = '';
+        if (firstOne) setTimeout(function () {   /* a demo reply, once */
+          add({ from: 'them', at: now(), text: p.live ? 'Happy to talk. I am near the Café.' : 'Happy to talk. When suits you?' });
+        }, 3000);
+      });
+    }
+  });
+
+  Proto.connectSheet = connectSheet;
+  Proto.inviteSheet = inviteSheet;
+  Proto.chatInvites = chatInvites;
+  Proto.openDm = openDm;
+  Proto.dmThread = dms;
+  Proto.CHATS = CHATS;
+
   Proto.notes = notes;
   Proto.unread = unread;
   Proto.readNotes = readAll;
   Proto.bellBadge = badge;
   Proto.noteLead = lead;
   Proto.notify = notify;
+})();
+
+/* a Connect button anywhere can carry its person as data-so-person='{...}'; its Connect row goes to `go` */
+(function () {
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-so-person]');
+    if (!b) return;
+    e.preventDefault();
+    var p; try { p = JSON.parse(b.getAttribute('data-so-person')); } catch (err) { return; }
+    if (p.go) p.connect = function () { Proto.go(p.go); };
+    Proto.connectSheet(p);
+  });
 })();

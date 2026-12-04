@@ -393,6 +393,13 @@
       }
       if (e.target.closest('[data-sw-undo]')) { swiped().pop(); paint(); return; }
       var b = e.target.closest('[data-sw]');
+      if (b && b.classList.contains('sw-connect') && card && Proto.connectSheet) {
+        var fk = card.getAttribute('data-key'), fc = FITS[fk], c = fc.contact;
+        Proto.connectSheet({ key: c.key || fk, name: c.name, role: c.role, company: fc.name === c.name ? '' : fc.name, photo: c.photo || fc.photo,
+          connectLabel: 'Ask for an introduction', connectNote: c.first + ' sees your name, your company and your need',
+          connect: function () { decide(true, false); } });
+        return;
+      }
       if (b) { var what = b.getAttribute('data-sw'); decide(what !== 'pass', what === 'meet'); return; }
       var row = e.target.closest('.sw-done [data-fit]');
       if (row) { Proto.state.fit = row.getAttribute('data-fit'); Proto.go('fit'); }

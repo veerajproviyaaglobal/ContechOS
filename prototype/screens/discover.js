@@ -364,7 +364,9 @@
         section('Field proof linked to ' + p.name.split(' ')[0], p.evidence.length ? card(p.evidence) : '<p class="cap dv-none">None yet.</p>') +
         '<div class="dv-actions">' +
           (meets ? '<button class="btn btn-secondary" type="button" data-go="meeting" data-meet="' + (who === 'diego' ? 'geotrack' : 'maya') + '">Your meeting</button>' : '') +
-          '<button class="btn btn-primary" type="button" data-go="request-intro">' + (meets ? 'Connect' : 'Ask for an introduction') + icon('arrow') + '</button></div>');
+          '<button class="btn btn-primary" type="button" data-so-person="' + String(JSON.stringify({ key: who, name: p.name, role: p.role, company: p.company, photo: p.photo,
+            connectLabel: 'Ask for an introduction', connectNote: p.name.split(' ')[0] + ' sees your name, your company and your need', go: 'request-intro' })).replace(/"/g, '&quot;') + '">' +
+            (meets ? 'Connect' : 'Ask for an introduction') + icon('arrow') + '</button></div>');
     }
   });
 

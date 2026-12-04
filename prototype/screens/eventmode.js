@@ -205,7 +205,7 @@
         (g.fit ? '<span class="em-fit">' + g.fit + '%</span>' : '<span></span>') + '</div>' +
       '<div class="em-acts em-acts-pop">' +
         '<button class="em-act" type="button" data-meet="' + g.key + '"' + (s.asked[g.key] ? ' aria-pressed="true"' : '') + '>' + icon('calendar') + (s.asked[g.key] ? s.asked[g.key].short : 'Meet') + '</button>' +
-        '<button class="em-act" type="button" data-invite="' + g.key + '" aria-pressed="' + !!s.invited[g.key] + '">' + icon('message') + (s.invited[g.key] ? 'Invited' : 'Invite') + '</button>' +
+        inviteBtn(g) +
         '<button class="em-act" type="button" data-connect="' + g.key + '" aria-pressed="' + !!g.met + '">' + icon('nfc') + (g.met ? 'Connected' : 'Connect') + '</button></div></div>';
   }
 
@@ -229,6 +229,27 @@
     }).sort(function (a, b) { return (b.fit || 0) - (a.fit || 0); });
   }
 
+  /* the shared sheets (js/social.js) take a person; Connect keeps what it did here before */
+  function firstName(g) { return g.name.replace('Dr. ', '').split(' ')[0]; }
+  function personOf(g, paint) {
+    var live = at() === 'live';
+    return { key: g.key, name: g.name, role: g.role, company: g.company, photo: g.photo, live: live,
+      connectLabel: g.met ? 'Connected' : live ? 'Tap phones to connect' : S().linked[g.key] ? 'Take back the request' : 'Send a connection request',
+      connectNote: g.met ? 'You met at ' + g.met : live ? 'Hold your phones together, or show your QR' : firstName(g) + ' sees your name and company',
+      connect: function () {
+        if (g.met) { Proto.toast('You are already connected with ' + firstName(g) + '.'); return; }
+        if (live) { Proto.go('nfc'); return; }
+        S().linked[g.key] = !S().linked[g.key];
+        Proto.toast(S().linked[g.key] ? 'Connection request sent to ' + firstName(g) + '.' : 'Request taken back.');
+        if (paint) paint();
+      } };
+  }
+  function eventChat() { return { id: 'ev-' + at(), name: ev().name + ' chat', members: 86, about: 'Everyone checked in at ' + ev().full }; }
+  function inviteBtn(g) {
+    var n = Proto.chatInvites ? Proto.chatInvites(g.key).length : 0;
+    return '<button class="em-act" type="button" data-invite="' + g.key + '" aria-pressed="' + !!n + '">' + icon('message') + (n ? 'Invited · ' + n : 'Invite') + '</button>';
+  }
+
   /* Connect: at the live event you tap phones; before an event it sends a connection request */
   function row(g) {
     var s = S(), invited = s.invited[g.key], asked = s.asked[g.key], linked = s.linked[g.key], live = at() === 'live';
@@ -239,10 +260,12 @@
         (g.fit ? '<span class="em-fit" title="How well they fit your needs">' + g.fit + '%</span>' : '<span></span>') + '</button>' +
       '<div class="em-acts">' +
         '<button class="em-act" type="button" data-meet="' + g.key + '"' + (asked ? ' aria-pressed="true"' : '') + '>' + icon('calendar') + (asked ? asked.short : 'Meet') + '</button>' +
-        '<button class="em-act" type="button" data-invite="' + g.key + '" aria-pressed="' + !!invited + '">' + icon('message') + (invited ? 'Invited' : 'Invite') + '</button>' +
+        inviteBtn(g) +
         '<button class="em-act" type="button" data-connect="' + g.key + '" aria-pressed="' + !!(linked || g.met) + '">' +
           icon(live ? 'nfc' : 'users') + (g.met ? 'Connected' : linked ? 'Requested' : 'Connect') + '</button>' +
-      '</div></li>';
+      '</div>' + (Proto.dmThread && Proto.dmThread(g.key).length
+        ? '<button class="em-dmlink" type="button" data-dm="' + g.key + '">' + icon('message') + 'Private chat with ' + g.name.replace('Dr. ', '').split(' ')[0] + icon('chevron') + '</button>' : '') +
+      '</li>';
   }
   function listHtml() {
     var tab = S().tab, list = inTab(tab), deck = ev().deck;
@@ -338,19 +361,19 @@
       if (dk) Proto.state.evDeck = dk.getAttribute('data-evdeck');
       if ((t = e.target.closest('[data-meet]'))) { Proto.state.meetWith = t.getAttribute('data-meet'); Proto.go('event-meet'); return; }
       if ((t = e.target.closest('[data-invite]'))) {
-        var k = t.getAttribute('data-invite'), on = !S().invited[k];
-        S().invited[k] = on;
-        Proto.toast(on ? guest(k).name.split(' ')[0] + ' is invited to the ' + ev().name + ' chat.' : 'Invite taken back.');
-        paint(); return;
+        var k = t.getAttribute('data-invite'), chat = eventChat();
+        Proto.inviteSheet(personOf(guest(k), paint), { eventChat: chat, onDone: function (ids) {
+          S().invited[k] = ids.indexOf(chat.id) > -1;   /* the event chat's own count */
+          paint();
+        } });
+        return;
       }
       if ((t = e.target.closest('[data-connect]'))) {
-        var g = guest(t.getAttribute('data-connect'));
-        if (at() === 'live' && !g.met) { Proto.go('nfc'); return; }
-        if (g.met) { Proto.toast('You are already connected with ' + g.name.split(' ')[0] + '.'); return; }
-        S().linked[g.key] = !S().linked[g.key];
-        Proto.toast(S().linked[g.key] ? 'Connection request sent to ' + g.name.replace('Dr. ', '').split(' ')[0] + '.' : 'Request taken back.');
-        paint(); return;
+        var gc = guest(t.getAttribute('data-connect'));
+        Proto.connectSheet(personOf(gc, paint), { eventChat: eventChat(), onDone: function (ids) { S().invited[gc.key] = ids.indexOf('ev-' + at()) > -1; paint(); } });
+        return;
       }
+      if ((t = e.target.closest('[data-dm]'))) { Proto.openDm(personOf(guest(t.getAttribute('data-dm')))); return; }
       if ((t = e.target.closest('[data-who]'))) {
         var p = guest(t.getAttribute('data-who'));
         if (p.fitKey && Proto.FITS && Proto.FITS[p.fitKey]) { Proto.state.fit = p.fitKey; Proto.go('fit'); }
