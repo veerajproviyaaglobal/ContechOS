@@ -33,16 +33,16 @@
      cal = the calendar their work email uses */
   var PEOPLE = {
     live: [
-      { key: 'diego', name: 'Diego Ramos', role: 'Deployment lead', company: 'GeoTrack Systems', photo: 'surveyor', fit: 92, fitKey: 'geotrack', met: '11:42', cal: 'Outlook' },
-      { key: 'maya', name: 'Maya Laurent', role: 'Solutions director', company: 'InfraVision AI', photo: 'maya', fit: 88, fitKey: 'infravision', met: '10:15', cal: 'Google' },
-      { key: 'rosa', name: 'Rosa Delgado', role: 'Asset manager', company: 'Red Ferroviaria Sur', photo: 'woman-paper', fit: 85, fitKey: 'rosa', cal: 'Outlook' },
-      { key: 'ines', name: 'Inés Garza', role: 'Project manager', company: 'Corredor Norte Obras', photo: '', fit: 81, fitKey: 'norte', cal: 'Google' },
-      { key: 'carlos', name: 'Carlos Vega', role: 'Site engineer', company: 'Pavimentos del Golfo', photo: 'rail-man', cal: 'Outlook' },
-      { key: 'lucia', name: 'Lucía Ortega', role: 'Procurement lead', company: 'Constructora Altiplano', photo: 'woman-white', cal: 'Google' },
-      { key: 'tomas', name: 'Tomás Reyes', role: 'Drone pilot', company: 'AeroMapeo', photo: '', cal: 'Google' },
-      { key: 'elena', name: 'Elena Cruz', role: 'Safety manager', company: 'Vías del Pacífico', photo: 'woman-red', cal: 'Outlook' },
-      { key: 'andres', name: 'Andrés Molina', role: 'Signalling engineer', company: 'SignalTec', photo: '', cal: 'Outlook' },
-      { key: 'paula', name: 'Paula Ibarra', role: 'Sustainability lead', company: 'Cementos Bajío', photo: 'woman-yellow', cal: 'Google' }
+      { key: 'diego', name: 'Diego Ramos', role: 'Deployment lead', company: 'GeoTrack Systems', photo: 'surveyor', fit: 92, fitKey: 'geotrack', met: '11:42', cal: 'Outlook', st: 'free', zone: 'roomB', note: 'Setting up for your 14:30' },
+      { key: 'maya', name: 'Maya Laurent', role: 'Solutions director', company: 'InfraVision AI', photo: 'maya', fit: 88, fitKey: 'infravision', met: '10:15', cal: 'Google', st: 'busy', zone: 'stage', note: 'In a session until 13:00' },
+      { key: 'rosa', name: 'Rosa Delgado', role: 'Asset manager', company: 'Red Ferroviaria Sur', photo: 'woman-paper', fit: 85, fitKey: 'rosa', cal: 'Outlook', st: 'free', zone: 'cafe' },
+      { key: 'ines', name: 'Inés Garza', role: 'Project manager', company: 'Corredor Norte Obras', photo: '', fit: 81, fitKey: 'norte', cal: 'Google', st: 'free', zone: 'hallA', note: 'At stand 14' },
+      { key: 'carlos', name: 'Carlos Vega', role: 'Site engineer', company: 'Pavimentos del Golfo', photo: 'rail-man', cal: 'Outlook', st: 'busy', zone: 'hallA', note: 'In a meeting until 12:40' },
+      { key: 'lucia', name: 'Lucía Ortega', role: 'Procurement lead', company: 'Constructora Altiplano', photo: 'woman-white', cal: 'Google', st: 'away', note: 'Away · back at 14:00' },
+      { key: 'tomas', name: 'Tomás Reyes', role: 'Drone pilot', company: 'AeroMapeo', photo: '', cal: 'Google', st: 'free', zone: 'entrance' },
+      { key: 'elena', name: 'Elena Cruz', role: 'Safety manager', company: 'Vías del Pacífico', photo: 'woman-red', cal: 'Outlook', st: 'busy', zone: 'stage', note: 'In a session until 13:00' },
+      { key: 'andres', name: 'Andrés Molina', role: 'Signalling engineer', company: 'SignalTec', photo: '', cal: 'Outlook', st: 'free', zone: 'cafe' },
+      { key: 'paula', name: 'Paula Ibarra', role: 'Sustainability lead', company: 'Cementos Bajío', photo: 'woman-yellow', cal: 'Google', st: 'free', zone: 'hallA' }
     ],
     bajio: [
       { key: 'luis', name: 'Luis Herrera', role: 'Founder', company: 'Orbita Drones', photo: '', fit: 90, fitKey: 'terra', cal: 'Google' },
@@ -57,6 +57,86 @@
   };
   Object.keys(PEOPLE).forEach(function (k) { PEOPLE[k].forEach(function (g) { g.email = mail(g.name, g.company); }); });
 
+  /* ---------- live status and the venue map (Veeraj, 4 Dec 2026: "show live event map and who's online and who's available") ----------
+     Privacy: the map shows only the area someone is in, never an exact spot; only people who share appear; Hidden takes you off.
+     x, y, w, h: the area on the floor plan, in % of the map */
+  var ZONES = {
+    stage: { name: 'Main stage', x: 3, y: 4, w: 40, h: 38 },
+    hallA: { name: 'Hall A · stands', x: 47, y: 4, w: 50, h: 38 },
+    roomB: { name: 'Innovation Hall, room B', short: 'Room B', x: 3, y: 48, w: 27, h: 48 },
+    cafe: { name: 'Café, Hall C', short: 'Café', x: 34, y: 48, w: 38, h: 48 },
+    entrance: { name: 'Entrance', x: 76, y: 48, w: 21, h: 48 }
+  };
+  var YOU_AT = 'cafe', WALK = { stage: 3, hallA: 4, roomB: 2, cafe: 0, entrance: 1 };
+  var CROWD = { stage: 31, hallA: 26, roomB: 6, cafe: 12, entrance: 5 };   /* the others sharing their area, as plain dots */
+  var LIVE_COUNT = { free: 38, busy: 12 };
+  var ST_TEXT = { free: 'Available now', busy: 'Busy', away: 'Away' };
+  function status(g) {
+    if (!g.st) return '';
+    var z = ZONES[g.zone];
+    return '<span class="em-st em-' + g.st + '"><i aria-hidden="true"></i>' + (g.st === 'free' ? ST_TEXT.free + (z ? ' · ' + (z.short || z.name) : '') : g.note || ST_TEXT[g.st]) + '</span>';
+  }
+  function mine() { return Proto.state.myStatus || 'free'; }
+  function myStatusHtml() {
+    return '<div class="em-me" role="group" aria-label="Your status"><span class="label">You</span>' +
+      [['free', 'Available'], ['busy', 'Busy'], ['hidden', 'Hidden']].map(function (x) {
+        return '<button class="em-me-b em-' + x[0] + '" type="button" data-mystatus="' + x[0] + '" aria-pressed="' + (mine() === x[0]) + '"><i aria-hidden="true"></i>' + x[1] + '</button>';
+      }).join('') + '</div>';
+  }
+  function countsHtml() {
+    var free = LIVE_COUNT.free + (mine() === 'free' ? 1 : 0);
+    return '<p class="em-counts"><span class="em-st em-free"><i aria-hidden="true"></i>' + free + ' available now</span>' +
+      '<span class="em-st em-busy"><i aria-hidden="true"></i>' + LIVE_COUNT.busy + ' in meetings</span><span class="cap">' + ev().count + ' here</span></p>';
+  }
+  /* a small seeded spread of dots inside an area, so the map looks the same every time */
+  function crowd(zk) {
+    var z = ZONES[zk], n = CROWD[zk], seed = zk.length * 7919, out = '';
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    for (var i = 0; i < n; i++) {
+      var st = rnd() < 0.7 ? 'free' : 'busy';
+      if (S().mapf !== 'all' && S().mapf !== st) continue;
+      out += '<i class="em-dot em-' + st + '" style="left:' + (z.x + 4 + rnd() * (z.w - 8)).toFixed(1) + '%;top:' + (z.y + 22 + rnd() * (z.h - 28)).toFixed(1) + '%"></i>';
+    }
+    return out;
+  }
+  function mapHtml() {
+    var f = S().mapf, sel = S().pin, onMap = guests().filter(function (g) { return g.zone && (f === 'all' || g.st === f); });
+    var by = {};
+    onMap.forEach(function (g) { (by[g.zone] = by[g.zone] || []).push(g); });
+    var html = '<div class="chips em-mapf" role="group" aria-label="Show">' + [['free', 'Available now'], ['busy', 'In a meeting'], ['all', 'Everyone']].map(function (x) {
+      return '<button class="chip" type="button" data-mapf="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="em-map" role="img" aria-label="Live map of Expo Santa Fe: who is where">' +
+        Object.keys(ZONES).map(function (k) {
+          var z = ZONES[k];
+          return '<div class="em-zone" style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"><span class="em-zone-l">' + (z.short || z.name) + '</span>' +
+            '<span class="em-zone-n">' + (CROWD[k] + guests().filter(function (g) { return g.zone === k; }).length) + '</span></div>';
+        }).join('') +
+        Object.keys(ZONES).map(crowd).join('') +
+        Object.keys(by).map(function (k) {
+          var z = ZONES[k];
+          return by[k].map(function (g, i) {
+            var x = z.x + 10 + (i % 3) * Math.min(14, (z.w - 18) / 2), y = z.y + 30 + Math.floor(i / 3) * 22;
+            return '<button class="em-pin em-' + g.st + (sel === g.key ? ' on' : '') + '" type="button" data-pin="' + g.key + '" style="left:' + x + '%;top:' + y + '%" aria-label="' + g.name + ', ' + ST_TEXT[g.st] + '">' + face(g) + '</button>';
+          }).join('');
+        }).join('') +
+        (mine() === 'hidden' ? '' : '<span class="em-you" style="left:' + (ZONES[YOU_AT].x + ZONES[YOU_AT].w - 9) + '%;top:' + (ZONES[YOU_AT].y + ZONES[YOU_AT].h - 7) + '%"><i></i>You</span>') +
+      '</div>' +
+      '<p class="em-legend"><span class="em-st em-free"><i></i>Available</span><span class="em-st em-busy"><i></i>Busy</span><span class="cap">Areas only, never an exact spot</span></p>' +
+      '<div class="em-pop" aria-live="polite">' + (sel ? popHtml(guest(sel)) : '<p class="cap em-pop-hint">Tap a face to see who it is and meet them.</p>') + '</div>';
+    return html;
+  }
+  function popHtml(g) {
+    var z = ZONES[g.zone], s = S(), walk = WALK[g.zone];
+    return '<div class="em-popcard er-in"><div class="em-who">' + face(g) +
+        '<span class="et-what"><span class="et-title">' + g.name + '</span><span class="cap">' + g.role + ' · ' + g.company + '</span>' + status(g) +
+        '<span class="cap em-walk">' + icon('pin') + z.name + (walk ? ' · ' + walk + ' min walk' : ' · near you') + '</span></span>' +
+        (g.fit ? '<span class="em-fit">' + g.fit + '%</span>' : '<span></span>') + '</div>' +
+      '<div class="em-acts em-acts-pop">' +
+        '<button class="em-act" type="button" data-meet="' + g.key + '"' + (s.asked[g.key] ? ' aria-pressed="true"' : '') + '>' + icon('calendar') + (s.asked[g.key] ? s.asked[g.key].short : 'Meet') + '</button>' +
+        '<button class="em-act" type="button" data-invite="' + g.key + '" aria-pressed="' + !!s.invited[g.key] + '">' + icon('message') + (s.invited[g.key] ? 'Invited' : 'Invite') + '</button>' +
+        '<button class="em-act" type="button" data-connect="' + g.key + '" aria-pressed="' + !!g.met + '">' + icon('nfc') + (g.met ? 'Connected' : 'Connect') + '</button></div></div>';
+  }
+
   var ME = { name: 'John Carter', company: 'MetroBuild', email: 'john.carter@metrobuild.example' };
   function at() { return EVENTS[Proto.state.guestsOf] ? Proto.state.guestsOf : 'live'; }
   function ev() { return EVENTS[at()]; }
@@ -65,7 +145,7 @@
   /* each event keeps its own tab, search, invites, requests and meetings */
   function S() {
     var all = Proto.state.em || (Proto.state.em = {});
-    return all[at()] || (all[at()] = { tab: at() === 'live' ? 'all' : 'fit', q: '', invited: {}, asked: {}, linked: {} });
+    return all[at()] || (all[at()] = { tab: at() === 'live' ? 'all' : 'fit', q: '', invited: {}, asked: {}, linked: {}, view: 'list', mapf: 'free', pin: null });
   }
 
   function inTab(tab) {
@@ -83,7 +163,7 @@
     return '<li class="em-row">' +
       '<button class="em-who" type="button" data-who="' + g.key + '">' + face(g) +
         '<span class="et-what"><span class="et-title">' + g.name + '</span><span class="cap">' + g.role + ' · ' + g.company + '</span>' +
-        (g.met ? '<span class="em-met">' + icon('check') + 'Met at ' + g.met + '</span>' : '') + '</span>' +
+        (g.met ? '<span class="em-met">' + icon('check') + 'Met at ' + g.met + '</span>' : '') + status(g) + '</span>' +
         (g.fit ? '<span class="em-fit" title="How well they fit your needs">' + g.fit + '%</span>' : '<span></span>') + '</button>' +
       '<div class="em-acts">' +
         '<button class="em-act" type="button" data-meet="' + g.key + '"' + (asked ? ' aria-pressed="true"' : '') + '>' + icon('calendar') + (asked ? asked.short : 'Meet') + '</button>' +
@@ -114,11 +194,30 @@
 
   /* the list's taps, shared by Event mode and Who to meet there */
   function wireList(root) {
-    var body = root.querySelector('.em-body');
-    function paint() { body.innerHTML = listHtml(); }
-    root.querySelector('.em-search input').addEventListener('input', function (e) { S().q = e.target.value; paint(); });
+    function paint() {
+      var body = root.querySelector('.em-body');
+      if (body) body.innerHTML = listHtml();
+      var map = root.querySelector('.em-pane-map');
+      if (map) map.innerHTML = mapHtml();
+    }
+    root.addEventListener('input', function (e) { if (e.target.matches('.em-search input')) { S().q = e.target.value; paint(); } });
     root.addEventListener('click', function (e) {
       var t;
+      if ((t = e.target.closest('[data-view]'))) {
+        S().view = t.getAttribute('data-view');
+        root.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+        root.querySelector('.em-pane').innerHTML = paneHtml(); return;
+      }
+      if ((t = e.target.closest('[data-mapf]'))) { S().mapf = t.getAttribute('data-mapf'); S().pin = null; paint(); return; }
+      if ((t = e.target.closest('[data-pin]'))) { S().pin = S().pin === t.getAttribute('data-pin') ? null : t.getAttribute('data-pin'); paint(); return; }
+      if ((t = e.target.closest('[data-mystatus]'))) {
+        Proto.state.myStatus = t.getAttribute('data-mystatus');
+        root.querySelectorAll('[data-mystatus]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
+        var c = root.querySelector('.em-counts'); if (c) c.outerHTML = countsHtml();
+        Proto.toast({ free: 'You show as available. People here can ask you to meet now.', busy: 'You show as busy. Requests wait until you are free.',
+          hidden: 'You are hidden: off the map and the list. You can still see everyone.' }[mine()]);
+        paint(); return;
+      }
       if ((t = e.target.closest('[data-emtab]'))) {
         S().tab = t.getAttribute('data-emtab');
         root.querySelectorAll('[data-emtab]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
@@ -159,12 +258,13 @@
         Proto.header({ back: true, title: 'Event mode' }) +
         '<div class="em-top"><span class="label el-live-l"><span class="live-dot" aria-hidden="true"></span>On · ' + ev().name + ' · Day 1</span>' +
           '<button class="em-exit" type="button" data-exit>Exit</button></div>' +
-        '<h1 class="disp em-h1">' + ev().count + '<br>here.</h1>' +
+        '<h1 class="disp em-h1">' + ev().count + '<br>here.</h1>' + countsHtml() + myStatusHtml() +
         '<button class="btn btn-primary em-tap" type="button" data-go="nfc">' + icon('nfc') + 'Tap to connect</button>' +
         '<button class="em-chat" type="button" data-go="event-chat"><span class="em-chat-ic">' + icon('message') + '</span>' +
           '<span class="et-what"><span class="et-title">Event chat · 86 people</span><span class="cap em-last">' + esc(last.name.split(' ')[0] + ': ' + last.text) + '</span></span>' + icon('chevron') + '</button>' +
-        tabsHtml() + searchHtml() +
-        '<div class="em-body" aria-live="polite">' + listHtml() + '</div>');
+        '<div class="em-view" role="group" aria-label="View"><button type="button" data-view="list" aria-pressed="' + (S().view === 'list') + '">List</button>' +
+          '<button type="button" data-view="map" aria-pressed="' + (S().view === 'map') + '">' + icon('pin') + 'Live map</button></div>' +
+        '<div class="em-pane">' + paneHtml() + '</div>');
     },
     mount: function (root) {
       root.querySelector('[data-exit]').addEventListener('click', function () {
@@ -173,6 +273,11 @@
       wireList(root);
     }
   });
+
+  function paneHtml() {
+    return S().view === 'map' ? '<div class="em-pane-map">' + mapHtml() + '</div>'
+      : tabsHtml() + searchHtml() + '<div class="em-body" aria-live="polite">' + listHtml() + '</div>';
+  }
 
   /* ---------- event-guests: Who to meet there, for an event you are going to ---------- */
   Proto.screen('event-guests', {

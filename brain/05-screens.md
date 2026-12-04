@@ -242,6 +242,6 @@ The Figma Events section is thin (see the table above). The prototype now fills 
 | `event-book`, `event-details`, `event-review`, `event-booked` | Booking in three steps, then "You're in." |
 | `event-ticket` | The e-ticket with QR, saved for offline |
 | `organiser`, `event-map` | The organiser and their events; the venue on a drawn map with directions |
-| `event-mode`, `event-meet`, `event-chat` | Event mode: every guest with Meet / Invite / Connect, asking one to meet with a calendar invite, the event's group chat |
+| `event-mode`, `event-meet`, `event-chat` | Event mode: live counts, your status (Available / Busy / Hidden), a List / Live map switch, every guest with a live status and Meet / Invite / Connect, asking one to meet with a calendar invite, the event's group chat |
 | `event-guests` | Who to meet there, before an event: the people going, with Meet / Invite / Connect |
 
