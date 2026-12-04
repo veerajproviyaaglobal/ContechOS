@@ -267,3 +267,11 @@
   .nx-party, .nx-draw .nx-arm, .nx-draw .nx-star, .nx-in, .nx-new, .nx-beam { animation: none; }
   .nx-beam { top: 50%; }
 }
+
+/* the search field: a canvas behind the mark, full bleed to the screen's sides (drawn in nfc.js, runField) */
+.nx-field { position: absolute; top: 0; bottom: 0; left: calc(var(--space-edge) * -1); width: calc(100% + var(--space-edge) * 2);
+  height: 100%; pointer-events: none; }
+.nx-target .nx-mark, .nx-join .nx-mark { z-index: 1; }
+.nx-join .nx-party { z-index: 1; }
+
+.nx-edit { margin-top: var(--space-4); align-self: flex-start; }

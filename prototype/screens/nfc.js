@@ -56,10 +56,92 @@
   var ORDER = ['maya', 'diego', 'sofia', 'lucia', 'tomas'];
 
   var current = 'maya';      // whose connection screens are open
+  /* other sections (Events: met so far, the recap) open one contact's connection screen */
+  /* a link elsewhere (Home's moves) can name the contact it opens */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-conn]');
+    if (t) current = t.getAttribute('data-conn');
+  }, true);
+  Proto.contacts = {
+    open: function (key) { current = key; Proto.go('connection'); },
+    at: function (where) { return ORDER.filter(function (k) { return people[k].where === where; }).map(function (k) { return { key: k, p: people[k] }; }); }
+  };
   var via = 'Phone tap';     // how the exchange in progress is being made
   var noteReturn = 'nfc-added';
-  var ringPhase = 0;         // where the rings were when the tap came, so they finish instead of vanishing
-  var RING_TIME = 3600;      // same as --nx-ring-time
+  /* ---------- the search field (Veeraj's concept, 4 Dec 2026) ----------
+     The mark stays solid and still (it never spins). Then dots bloom out of it into a golden-angle swirl, the same
+     Fibonacci maths as the mark: dot n sits at radius C * sqrt(n), turned 137.5 degrees from the last. The swirl turns
+     slowly while a wave pulses outward through it: searching. On a tap it phases out, and the connecting screen
+     carries on from the same moment, so nothing jumps. One canvas, one frame loop, navy dots on the bone ground. */
+  var FIELD = {
+    hold: 450,        // ms the mark stays alone before the dots appear
+    bloom: 1300,      // ms for the dots to bloom out to the edge
+    spin: 0.11,       // radians per second the swirl turns
+    wave: 2300,       // ms for one pulse to travel from the mark to the edge
+    waveWidth: 22,    // px: how thick the pulse is
+    spacing: 7.6,     // C in C * sqrt(n): the gap between dots (dense enough for the spiral arms to show)
+    out: 650,         // ms to phase out
+    t0: 0             // when the current search started, shared by ready and connecting
+  };
+  var GOLDEN = Math.PI * (3 - Math.sqrt(5));   // 137.5 degrees
+  function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+
+  function runField(canvas, leaving) {
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = canvas.offsetWidth, h = canvas.offsetHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.scale(dpr, dpr);
+    var markEl = canvas.parentElement.querySelector('.nx-mark');
+    var cx = w / 2, cy = h / 2, inner = 60;
+    if (markEl) {   /* centre on the mark itself, so dots and mark share one centre whatever the layout (an svg has no offsetWidth) */
+      var cr = canvas.getBoundingClientRect(), mr = markEl.getBoundingClientRect(), k = cr.width / w;
+      cx = (mr.left + mr.width / 2 - cr.left) / k; cy = (mr.top + mr.height / 2 - cr.top) / k;
+      inner = mr.width / k / 2 + 13;                              // a 13 px clear ring round the mark
+    }
+    var outer = Math.min(w, h) / 2 - 3;                          // one clean circle, as wide as the screen
+    var dots = [];
+    for (var n = 1; ; n++) {
+      var r = FIELD.spacing * Math.sqrt(n);
+      if (r > outer) break;
+      if (r < inner) continue;
+      var reach = (r - inner) / (outer - inner);                  // 0 at the mark, 1 at the edge
+      dots.push({ r: r, a: n * GOLDEN, size: 0.55 + 2.45 * Math.pow(reach, 1.3), alpha: 0.18 + 0.72 * reach });
+    }
+    if (!FIELD.t0 || !leaving) FIELD.t0 = performance.now();
+    var outStart = leaving ? performance.now() : 0;
+    var still = calm, raf = 0;
+
+    function frame(now) {
+      var t = still ? FIELD.hold + FIELD.bloom + 400 : now - FIELD.t0;
+      ctx.clearRect(0, 0, w, h);
+      var bloomR = inner + easeOut(Math.min(1, Math.max(0, (t - FIELD.hold) / FIELD.bloom))) * (outer - inner + 40);
+      var turn = still ? 0 : (t / 1000) * FIELD.spin;
+      var waveT = t - FIELD.hold - FIELD.bloom * 0.6;
+      var waveR = (!still && waveT > 0) ? inner + ((waveT % FIELD.wave) / FIELD.wave) * (outer - inner + FIELD.waveWidth * 3) : -999;
+      var fade = 1, drift = 0;
+      if (outStart) {
+        var o = Math.min(1, (now - outStart) / FIELD.out);
+        fade = 1 - o * o; drift = easeOut(o) * 13;                // ease away outward as it fades
+      }
+      ctx.fillStyle = '#0E1A3E';
+      for (var i = 0; i < dots.length; i++) {
+        var d = dots[i];
+        var show = Math.min(1, Math.max(0, (bloomR - d.r) / 34));
+        if (!show) continue;
+        var dw = (d.r - waveR) / FIELD.waveWidth, pulse = Math.exp(-dw * dw);
+        var r = d.r + drift * (d.r / outer), a = d.a + turn;
+        ctx.globalAlpha = Math.min(1, d.alpha * show * fade + 0.45 * pulse * show * fade);
+        ctx.beginPath();
+        ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, d.size * (0.4 + 0.6 * show) * (1 + 0.85 * pulse), 0, 6.2832);
+        ctx.fill();
+      }
+      if (outStart && now - outStart >= FIELD.out) { ctx.clearRect(0, 0, w, h); return; }
+      if (!still || outStart) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return function () { cancelAnimationFrame(raf); };
+  }
   var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- small builders ---------- */
@@ -181,7 +263,7 @@
       return page('nx-stage nx-ready',
         '<div class="nx-top"><span class="label">Ready</span>' + closeBtn('nfc') + '</div>' +
         '<button class="nx-target" type="button" data-next aria-label="Continue">' +
-          '<i class="nx-ring" style="--i:0"></i><i class="nx-ring" style="--i:1"></i><i class="nx-ring" style="--i:2"></i>' +
+          '<canvas class="nx-field" aria-hidden="true"></canvas>' +
           mark('nx-mark-l') +
         '</button>' +
         '<div class="nx-say"><h1 class="nx-title">Hold your phones together</h1>' +
@@ -191,15 +273,11 @@
     },
     mount: function (root) {
       new Image().src = Proto.photo(people.maya.photo);   // ready before the next screen needs it
-      function next() {
-        var ring = root.querySelector('.nx-ring');
-        var run = ring && ring.getAnimations ? ring.getAnimations()[0] : null;
-        ringPhase = run && run.currentTime ? run.currentTime % RING_TIME : 0;
-        Proto.go('nfc-connecting');
-      }
-      var timer = setTimeout(next, 2500);
+      function next() { Proto.go('nfc-connecting'); }
+      var stop = runField(root.querySelector('.nx-field'), false);
+      var timer = setTimeout(next, 4200);   // long enough to see the bloom and two pulses
       root.querySelector('[data-next]').addEventListener('click', next);
-      return function () { clearTimeout(timer); };
+      return function () { clearTimeout(timer); stop(); };
     }
   });
 
@@ -212,9 +290,7 @@
       return page('nx-stage nx-connecting',
         '<div class="nx-top"><span class="label">Connecting</span>' + closeBtn('nfc') + '</div>' +
         '<div class="nx-join">' +
-          [0, 1, 2].map(function (i) {   // each ring carries on from where it was, once, then is gone
-            return '<i class="nx-ring" style="animation-delay:-' + Math.round((ringPhase + i * RING_TIME / 3) % RING_TIME) + 'ms"></i>';
-          }).join('') +
+          '<canvas class="nx-field" aria-hidden="true"></canvas>' +   // the search carries on from the same moment, then phases out
           meFace('nx-party nx-party-a') + mark('nx-mark-l nx-draw') + face(p, 'nx-party nx-party-b') +
         '</div>' +
         '<div class="nx-say"><h1 class="nx-title">Connecting you and ' + first(p) + '</h1>' +
@@ -222,9 +298,10 @@
         '<div class="nx-stage-foot"></div>'
       );
     },
-    mount: function () {
+    mount: function (root) {
+      var stop = runField(root.querySelector('.nx-field'), true);
       var timer = setTimeout(function () { Proto.go('nfc-success'); }, calm ? 1200 : 2100);
-      return function () { clearTimeout(timer); };
+      return function () { clearTimeout(timer); stop(); };
     }
   });
 
@@ -310,7 +387,7 @@
           row('meeting', iconBox('calendar'), 'Schedule a meeting', 'Pick a time that suits you both') +
           row('connection', iconBox('user'), 'See ' + first(p) + '’s profile', 'What was shared, your note and tags') +
         '</div>' +
-        '<div class="nx-foot"><button class="btn btn-secondary" type="button" data-go="home">Back to home</button></div>'
+        '<div class="nx-foot"><button class="btn btn-primary" type="button" data-go="home">Back to home' + icon('arrow') + '</button></div>'
       );
     }
   });
@@ -367,7 +444,7 @@
   function phoneControl(p) {
     return share.phone
       ? '<button class="btn btn-secondary" type="button" data-phone>Stop sharing my phone</button>'
-      : '<button class="btn btn-secondary" type="button" data-phone>Share my phone with ' + first(p) + '</button>';
+      : '<button class="btn btn-primary" type="button" data-phone>Share my phone with ' + first(p) + '</button>';
   }
 
   Proto.screen('nfc-shared', {
@@ -451,10 +528,10 @@
   }
 
   Proto.screen('connections', {
-    tab: null,
+    tab: 'network',
     render: function () {
       return page('nx-people',
-        Proto.header({ back: true, title: 'My connections' }) +
+        Proto.header() + '<h1 class="disp nx-huge net-line">Your<br>network.</h1>' +
         '<div class="field nx-search"><label class="sr" for="nx-find">Search your connections</label>' + icon('search') +
           '<input id="nx-find" type="search" autocomplete="off" placeholder="Name, company, event or tag"></div>' +
         ['Today', 'Earlier'].map(function (group) {
@@ -463,7 +540,7 @@
             '<div class="nx-lines">' + keys.map(personRow).join('') + '</div></section>';
         }).join('') +
         '<p class="nx-sub nx-none" data-none hidden>No one matches that. Try a company or an event name.</p>' +
-        '<div class="nx-foot"><button class="btn btn-secondary" type="button" data-go="nfc">' + icon('qr') + 'Exchange contacts</button></div>'
+        '<div class="nx-foot"><button class="btn btn-primary" type="button" data-go="nfc">' + icon('qr') + 'Exchange contacts</button></div>'
       );
     },
     mount: function (root) {
@@ -535,7 +612,7 @@
           '<p class="nx-sub nx-center">Hold steady. It reads on its own.</p>' +
         '</div>' +
         '<div class="nx-foot">' +
-          '<button class="btn btn-secondary" type="button" data-scan>' + icon('nx-scan') + '<span>Scan a code</span></button>' +
+          '<button class="btn btn-primary" type="button" data-scan>' + icon('nx-scan') + '<span>Scan a code</span></button>' +
         '</div>'
       );
     },
@@ -571,6 +648,7 @@
         '<div class="nx-tile"><span class="nx-tile-letter">' + esc(me.name[0]) + '</span>' + mark('nx-tile-mark') + '</div>' +
         '<h1 class="disp nx-huge">' + esc(me.name) + '</h1>' +
         '<p class="nx-lead">' + esc(me.role) + ' · ' + esc(me.company) + '</p>' +
+        '<button class="move-do on nx-edit" type="button" data-go="profile-edit">' + icon('nx-pencil') + 'Edit profile</button>' +
         '<dl class="nx-facts nx-facts-3">' +
           '<div><dt class="label">Place</dt><dd class="nx-val">' + esc(me.place) + '</dd></div>' +
           '<div><dt class="label">Sector</dt><dd class="nx-val">' + esc(me.sector) + '</dd></div>' +
@@ -582,7 +660,6 @@
           row('rex', '', 'My field proof', 'What worked on site, with evidence') +
         '</div>' +
         '<div class="nx-quiet-rows">' +
-          quiet('profile-edit', 'nx-pencil', 'Edit profile') +
           quiet('settings', 'nx-sliders', 'Settings') +
           quiet('login', 'nx-logout', 'Sign out') +
         '</div>'

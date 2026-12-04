@@ -1,5 +1,5 @@
 /* ConTech OS prototype: core screens (owner: shell).
-   login, signin, create-account, home, notifications, create, confirm-need, matches, match, request-intro, intro-sent.
+   home, notifications, create, confirm-need, matches, match, request-intro, intro-sent.
    Demo data only. */
 (function () {
   'use strict';
@@ -18,106 +18,148 @@
       '<div><h3>' + title + '</h3><p class="meta">' + meta + '</p></div>' + icon('chevron') + '</a>';
   }
   function thumb(name) { return '<span class="thumb">' + img(name) + '</span>'; }
-  function lockup(go) {
-    return '<a class="lockup" href="#/' + go + '" data-go="' + go + '" aria-label="ConTech OS"><svg class="mark" aria-hidden="true"><use href="#m-32"/></svg>' +
-      '<span class="wm" aria-hidden="true">ConTech<i>OS</i></span></a>';
-  }
   var MAYA_AVATAR = '<span class="avatar">' + img('maya', 'Maya Laurent') + '</span>';
 
-  /* ---------- login (welcome) ---------- */
-  Proto.screen('login', {
-    tab: null,
-    render: function () {
-      return body('welcome-body',
-        '<div class="welcome-photo">' + img('earth-sunset', 'A site crew and an excavator against the evening sky') + '</div>' +
-        '<header class="bar">' + lockup('login') + '</header>' +
-        '<h1 class="disp welcome-line">Connection<br>creates<br>growth.</h1>' +
-        '<p class="welcome-sub">Describe a need. Find the companies, experts and proof behind real projects.</p>' +
-        '<div class="welcome-actions">' +
-          '<button class="btn btn-primary" type="button" data-go="signin">Sign in' + icon('arrow') + '</button>' +
-          '<button class="btn btn-ghost" type="button" data-go="create-account">Create account</button>' +
+  /* login, signin and create-account live in screens/auth.js (4 Dec 2026) */
+
+  /* ---------- moves: what waits on you (rules in brain/02-product.md, 4 Dec 2026) ----------
+     A move = one thing waiting on John, with one verb. Order: today, then waiting on you, then new.
+     Shown as a bento (Veeraj's pick B, round 2, 4 Dec 2026): the first move is the wide tile with the filled verb;
+     the next ones sit two to a row; an odd last one goes wide. The tile is the button; its last line names the action.
+     Home shows the top 3; See all opens the full list, same order. */
+  var MOVES = [
+    { group: 'Today', t: '14:30', s: 'Today', ph: 'surveyor', title: 'Meet GeoTrack Systems', meta: 'Meeting · Diego Ramos', verb: 'Open', act: 'Open the meeting', go: 'meeting', attrs: ' data-meet="geotrack"' },
+    { group: 'Waiting on you', t: '1 day', s: 'Waiting', ph: 'maya', title: 'Maya Laurent said yes', meta: 'Introduction · InfraVision AI', verb: 'Pick a time', act: 'Pick a time', go: 'meeting', attrs: ' data-pick' },
+    { group: 'Waiting on you', t: '3 h', s: 'Waiting', ph: 'woman-plan', title: 'Sofia Marin asks to meet', meta: 'Meeting request · Andes Geotecnia', verb: 'Answer', act: 'Answer Sofia', go: 'meet-request', done: 'sofia' },
+    { group: 'Waiting on you', t: '1 day', s: 'Waiting', ph: 'rail-man', title: 'How did it go with Carlos?', meta: 'Log the meeting · GeoTrack Systems', verb: 'Log', act: 'Log the meeting', go: 'meeting-log', done: 'log' },
+    { group: 'Waiting on you', t: '4 h', s: 'Waiting', ph: 'maya', title: 'Confirm Maya’s result', meta: 'Field proof · InfraVision AI', verb: 'Review', act: 'Review the result', go: 'rex-confirm', rex: true },
+    { group: 'Waiting on you', t: '5 h', s: 'Waiting', ph: 'maya', title: 'New message from Maya', meta: 'Message · InfraVision AI', verb: 'Reply', act: 'Reply to Maya', go: 'conversation' },
+    { group: 'New', t: '2 h', s: 'New', ph: 'rail-workers', title: 'new fits for your need', meta: 'Matches · Smarter railway monitoring', verb: 'Review', act: 'Review the fits', go: 'discover', fits: true },
+    { group: 'New', t: '1 h', s: 'New', ph: 'woman-yellow', title: 'Lucia Ortega added you', meta: 'Connection · Ferrovia Norte', verb: 'View', act: 'See her profile', go: 'connection', attrs: ' data-conn="lucia"' }
+  ];
+  /* the live list: the new-fits move shows how many are left and leaves when none is (done means gone) */
+  function liveMoves() {
+    var left = Proto.deck ? Proto.deck.left('need').length : 0;
+    var confirmed = Proto.rex && Proto.rex.confirmed();   /* a confirmed result leaves the list (done means gone) */
+    return MOVES.filter(function (m) { return (!m.fits || left) && !(m.rex && confirmed) && !(m.done && Proto.outcome && Proto.outcome.done(m.done)); }).map(function (m) {
+      return m.fits ? Object.assign({}, m, { title: left + ' new ' + (left > 1 ? 'fits' : 'fit') + ' for your need' }) : m;
+    });
+  }
+  /* one move tile (Veeraj, 4 Dec 2026): the whole tile is the button. No button inside it: the last line says what the tap does.
+     Every tile has the same anatomy (face and when, what, the action line). The first is the main move: wide, in orange */
+  function moveTile(m, wide, main) {
+    var to = m.attrs && m.attrs.indexOf('data-fit') > -1 ? '' : ' data-go="' + m.go + '"';
+    return '<li class="' + (wide ? 'wide' : '') + '"><a class="move' + (main ? ' main' : '') + '" href="#/' + m.go + '"' + to + (m.attrs || '') + '>' +
+      '<span class="move-head"><span class="avatar move-face">' + img(m.ph, '') + '</span><span class="label move-when">' + m.s + ' ' + m.t + '</span></span>' +
+      '<span class="move-text"><h3>' + m.title + '</h3><span class="meta">' + (wide ? m.meta : m.meta.split(' · ')[0]) + '</span></span>' +
+      '<span class="move-act">' + m.act + icon('arrow') + '</span></a></li>';
+  }
+  /* See all: one row per move, four fixed columns so every row lines up (Veeraj, 4 Dec 2026):
+     when (big time, state under it) · face · what · verb, centred on the row. No box, no lines; the first verb is filled */
+  function moveRow(m, first) {
+    var to = m.attrs && m.attrs.indexOf('data-fit') > -1 ? '' : ' data-go="' + m.go + '"';
+    return '<li><a class="move-row" href="#/' + m.go + '"' + to + (m.attrs || '') + '>' +
+      '<span class="move-t">' + m.t + '<span class="label">' + m.s + '</span></span>' +
+      '<span class="avatar move-face">' + img(m.ph, '') + '</span>' +
+      '<span class="move-what"><h3>' + m.title + '</h3><span class="meta">' + m.meta + '</span></span>' +
+      '<span class="move-do' + (first ? ' on' : '') + '">' + m.verb + '</span></a></li>';
+  }
+  /* first tile wide, then two to a row; an odd last one goes wide too */
+  function bento(list) {
+    return '<ol class="bento">' + list.map(function (m, i) {
+      return moveTile(m, i === 0 || (i === list.length - 1 && (list.length - 1) % 2 === 1), i === 0);
+    }).join('') + '</ol>';
+  }
+  /* the live event's next line, from Events' one clock (Wed 2 Dec, 12:10): the next thing on your plan */
+  function evNextLine() {
+    var n = Proto.evNext && Proto.evNext();
+    if (!n) return '';
+    return '<a class="ev-next" href="#/' + (n.meet ? 'meeting' : 'events') + '" data-go="' + (n.meet ? 'meeting' : 'events') + '"' + (n.meet ? ' data-meet="' + n.meet + '"' : '') + '>' +
+      '<span class="label">Next · ' + n.time + '</span><span>' + n.title + '</span></a>';
+  }
+
+  function movesMount(root) {
+    root.addEventListener('click', function (event) {
+      var fit = event.target.closest('[data-fit]');
+      if (fit) { event.preventDefault(); Proto.state.fit = fit.getAttribute('data-fit'); Proto.go('fit'); return; }
+      var soon = event.target.closest('[data-soon]');
+      if (soon) Proto.toast(soon.getAttribute('data-soon'));
+      if (event.target.closest('[data-agenda]')) { Proto.state.evAgenda = true; Proto.state.evSel = 'live'; }
+      var evsel = event.target.closest('[data-evsel]');
+      if (evsel) Proto.state.evSel = evsel.getAttribute('data-evsel');
+    });
+  }
+
+  /* ---------- home (4 Dec 2026, Veeraj): the need comes first ----------
+     1. Greeting + the huge line: how many needs, how many moves wait.
+     2. Your active needs: a swipe row (the next card peeks in), ending on "Post a new need".
+     3. Ready to move (the founders' words): the top 3 moves as a bento, the count and See all.
+     4. Your events: the one you are at now (live, next session, pass and agenda), then the next one you are registered for.
+     Empty state (screen home-clear): nothing waits, the founders' tagline "Your next big move starts here." */
+  function homeRender(clear) {
+      /* one need: a big photo inset in the card (no wash on it), then title + place, its four status steps (step = the one it is on), the numbers */
+      function needCard(tag, attrs, photo, title, where, step, state, n) {
+        return '<div class="rail-item" role="listitem"><' + tag + ' class="need-card"' + attrs + '>' +
+          '<span class="need-photo">' + img(photo, '') + '</span>' +
+          '<span class="need-body"><span class="need-top"><h3>' + title + '</h3><p class="meta">' + where + '</p></span>' +
+          '<span class="need-steps" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) {
+            return '<span class="' + (i < step ? 'done' : i === step ? 'now' : '') + '"></span>'; }).join('') + '</span>' +
+          '<span class="label need-state">' + state + '</span>' +
+          '<dl class="need-data"><div><dt class="label">Matches</dt><dd>' + n[0] + '</dd></div><div><dt class="label">Intros</dt><dd>' + n[1] + '</dd></div>' +
+          '<div><dt class="label">Meetings</dt><dd>' + n[2] + '</dd></div></dl></span></' + tag + '></div>';
+      }
+      var needs =
+        '<div class="sub-head rise" style="--d:2"><h2>Your active needs <span class="count">2</span></h2></div>' +
+        '<div class="need-rail rise" style="--d:2" role="list" aria-label="Your active needs">' +
+          needCard('a', ' href="#/need" data-go="need"', 'rail-workers', 'Smarter railway monitoring', 'Mexico · Field operations', 1, 'Matching · day 2', ['4' + (Proto.deck && Proto.deck.left('need').length ? '<span class="need-new">' + Proto.deck.left('need').length + ' new</span>' : ''), '1', '1']) +
+          needCard('a', ' href="#" data-soon="Matching starts today. You will get a notice when the first fits are in."', 'earth-golden',
+            'Settlement alerts for earthworks', 'Bajío · Site safety', 0, 'Confirmed · matching starts today', ['–', '–', '–']) +
+          '<div class="rail-item" role="listitem"><a class="need-add" href="#/create-need" data-go="create-need">' + icon('plus') + '<span>Post a new need</span>' +
+            '<span class="meta">Say it in plain words. We find who has done it.</span></a></div>' +
+        '</div>';
+      var moves = clear
+        ? '<section class="todo-first card rise" style="--d:3" aria-label="Nothing waits on you">' +
+            '<div><span class="label">Nothing waits on you</span><h2>Your next big move starts here.</h2>' +
+            '<p class="meta">New matches for your needs land here first. Meanwhile, see who is at the event.</p></div>' +
+            '<button class="btn btn-primary" type="button" data-go="discover">Explore who is here' + icon('arrow') + '</button>' +
+          '</section>'
+        : '<div class="sub-head rise" style="--d:3"><h2>Ready to move <span class="count">' + liveMoves().length + '</span></h2>' +
+            '<a href="#/moves" data-go="moves">See all</a></div>' +
+          '<div class="rise" style="--d:3">' + bento(liveMoves().slice(0, 3)) + '</div>';
+      return body('home-body',
+        Proto.header() +
+        '<p class="hello rise">Good morning, John</p>' +
+        '<h1 class="disp home-line rise" style="--d:1">2 needs.<br>' + (clear ? 'All caught up.' : liveMoves().length + ' moves.') + '</h1>' +
+        needs + moves +
+        '<div class="sub-head rise" style="--d:5"><h2>Your events <span class="count">2</span></h2><a href="#/events" data-go="events">All events</a></div>' +
+        '<div class="ev-home rise" style="--d:5">' +
+          '<section class="ev-live" aria-label="Live now: ConTech Connect Mexico City">' +
+            '<a class="ev-live-top" href="#/events" data-go="events" data-evsel="live">' + thumb('woman-yellow') +
+              '<span><span class="label ev-live-when"><span class="live-dot" aria-hidden="true"></span>Live now · Day 1 of 2</span>' +
+              '<h3>ConTech Connect Mexico City</h3><span class="meta">Expo Santa Fe · until 18:00</span></span></a>' +
+            evNextLine() +
+            '<div class="ev-live-do"><a class="move-do" href="#/event-checkin" data-go="event-checkin" data-evsel="live">' + icon('qr') + 'Your pass</a>' +
+              '<a class="move-do" href="#/event" data-go="event" data-agenda>' + icon('calendar') + 'Agenda</a></div>' +
+          '</section>' +
+          '<a class="ev-soon" href="#/events" data-go="events" data-evsel="bajio">' +
+            '<span class="ev-date"><span class="label">Feb</span>18</span>' +
+            '<span><span class="label">Registered · 18 to 19 Feb</span><h3>Infra Week Bajío</h3><span class="meta">Querétaro Centro de Congresos</span></span>' + icon('chevron') + '</a>' +
         '</div>');
-    }
-  });
+  }
+  Proto.screen('home', { tab: 'home', render: function () { return homeRender(false); }, mount: movesMount });
+  Proto.screen('home-clear', { tab: 'home', render: function () { return homeRender(true); }, mount: movesMount });
 
-  /* ---------- sign in ---------- */
-  Proto.screen('signin', {
-    tab: null,
-    render: function () {
-      return body('',
-        '<header class="bar">' + lockup('login') + '</header>' +
-        '<p class="disp welcome" aria-hidden="true">Welcome<br>back.</p>' +
-        '<h1 class="signin-title">Sign in to your account</h1>' +
-        '<p class="signin-sub">Access your projects and network.</p>' +
-        '<form class="signin-form">' +
-          '<div class="signin-fields">' +
-            '<div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="off" value="john@metrobuild.com"></div>' +
-            '<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="off" value="demo-only-1"></div>' +
-            '<a class="go forgot" href="#" data-forgot>Forgot password</a>' +
-          '</div>' +
-          '<p class="or"><span>or continue with <a href="#" data-linkedin>LinkedIn</a></span></p>' +
-          '<div class="signin-actions">' +
-            '<button class="btn btn-primary" type="submit">Sign in' + icon('arrow') + '</button>' +
-            '<button class="btn btn-secondary" type="button" data-go="create-account">Create account</button>' +
-          '</div>' +
-        '</form>');
-    },
-    mount: function (root) {
-      root.querySelector('form').addEventListener('submit', function () { Proto.go('home'); });
-      root.querySelector('[data-forgot]').addEventListener('click', function () { Proto.toast('Reset link sent to john@metrobuild.com'); });
-      root.querySelector('[data-linkedin]').addEventListener('click', function () { Proto.go('home'); });
-    }
-  });
-
-  /* ---------- create account ---------- */
-  Proto.screen('create-account', {
-    tab: null,
-    render: function () {
-      var roles = ['Contractor', 'Solution provider', 'Investor', 'Expert', 'University'];
-      return body('',
-        Proto.header({ back: true, title: 'Create account' }) +
-        '<h2 class="page-title">Join the network</h2>' +
-        '<p class="page-sub">Three details and you are in.</p>' +
-        '<form class="signin-form">' +
-          '<div class="signin-fields">' +
-            '<div class="field"><label for="ca-name">Full name</label><input id="ca-name" type="text" autocomplete="off" value="John Carter"></div>' +
-            '<div class="field"><label for="ca-email">Work email</label><input id="ca-email" type="email" autocomplete="off" value="john@metrobuild.com"></div>' +
-          '</div>' +
-          '<p class="group-label" id="ca-role">Your role</p>' +
-          '<div class="chips chips-wrap" role="group" aria-labelledby="ca-role">' + roles.map(function (role, i) {
-            return '<button class="chip" type="button" aria-pressed="' + (i === 0) + '">' + role + '</button>';
-          }).join('') + '</div>' +
-          '<div class="foot">' +
-            '<button class="btn btn-primary" type="submit">Create account' + icon('arrow') + '</button>' +
-            '<p class="foot-note">Already a member? <a href="#/signin" data-go="signin">Sign in</a></p>' +
-          '</div>' +
-        '</form>');
-    },
-    mount: function (root) {
-      root.querySelector('form').addEventListener('submit', function () { Proto.go('home'); });
-    }
-  });
-
-  /* ---------- home ---------- */
-  Proto.screen('home', {
+  /* ---------- moves: See all, one list in the same order (today → waiting → new) ---------- */
+  Proto.screen('moves', {
     tab: 'home',
     render: function () {
-      return body('',
-        Proto.header() +
-        '<p class="hello">Good morning, John</p>' +
-        '<h1 class="disp loud">Your next big move<br>starts here.</h1>' +
-        '<a class="hero" href="#/matches" data-go="matches">' +
-          img('rail-workers', 'Workers in hard hats on a railway under construction') +
-          '<span class="shade"></span>' +
-          '<span class="hero-text"><span class="label">Your active need</span><h2>Smarter railway monitoring</h2><p>Mexico · Field operations</p></span>' +
-        '</a>' +
-        '<div class="sub-head"><h2>Ready to move</h2><a href="#/discover" data-go="discover">Discover more</a></div>' +
-        '<div class="card list">' +
-          row('matches', thumb('rail-machinery'), '3 relevant capabilities', 'For your railway need') +
-          row('meeting', thumb('surveyor'), 'Meet GeoTrack', '<span>' + icon('calendar') + 'Today, 14:30</span>') +
-          row('events', thumb('woman-yellow'), 'ConTech Connect', '<span>' + icon('pin') + 'Mexico City</span><span>Today, day 1 of 2</span>') +
-        '</div>');
-    }
+      return body('moves-body',
+        Proto.header({ back: true, title: 'Ready to move' }) +
+        '<h1 class="disp home-line rise">' + liveMoves().length + ' moves<br>wait on you.</h1>' +
+        '<ol class="move-list rise" style="--d:1">' + liveMoves().map(function (m, i) { return moveRow(m, i === 0); }).join('') + '</ol>' +
+        '<p class="cap moves-note">A move leaves this list the moment it is done.</p>');
+    },
+    mount: movesMount
   });
 
   /* ---------- notifications ---------- */
@@ -132,7 +174,7 @@
         Proto.header({ back: true, title: 'Notifications' }) +
         '<div class="notes">' +
           '<span class="label">Today</span>' +
-          note('matches', tile('compass'), '2 companies fit your need', 'Smarter railway monitoring · 08:10', true) +
+          note('need', tile('compass'), '2 companies fit your need', 'Smarter railway monitoring · 08:10', true) +
           note('meeting', tile('calendar'), 'Meet GeoTrack at 14:30', 'Diego Ramos confirmed · 07:45', true) +
           note('events', tile('qr'), 'Check-in is open', 'ConTech Connect Mexico City · 07:00', false) +
           '<span class="label">Yesterday</span>' +
@@ -142,60 +184,7 @@
     }
   });
 
-  /* ---------- create (the need) ---------- */
-  Proto.screen('create', {
-    tab: 'create',
-    render: function () {
-      return body('',
-        Proto.header() +
-        '<form class="need">' +
-          '<label class="disp need-q" for="need-input">What do you<br>need today?</label>' +
-          '<p class="need-hint" id="need-hint">Describe your challenge in your own words.</p>' +
-          '<div class="need-bar">' +
-            '<textarea id="need-input" rows="1" aria-describedby="need-hint">' + esc(Proto.state.need) + '</textarea>' +
-            '<button class="need-mic" type="button" aria-label="Speak your need" aria-pressed="false">' + icon('mic') + '</button>' +
-          '</div>' +
-          '<button class="btn btn-dark" type="submit">Find capabilities' + icon('arrow') + '</button>' +
-        '</form>' +
-        '<div class="sub-head"><h2>Recent need</h2></div>' +
-        '<div class="card single">' +
-          row('matches', thumb('rail-site'), 'Railway monitoring in Mexico', '<span>' + icon('pin') + 'Mexico</span><span>Created 2 days ago</span>') +
-        '</div>' +
-        '<div class="sub-head"><h2>Upcoming meeting</h2><a href="#/events" data-go="events">View all</a></div>' +
-        '<div class="card single">' +
-          row('meeting', MAYA_AVATAR, 'Maya Laurent', 'Solutions director · InfraVision AI') +
-          '<p class="note"><span class="when">' + icon('calendar') + 'Tomorrow, 10:00 AM (CST)</span><span>Intro call</span></p>' +
-        '</div>');
-    },
-    mount: function (root) {
-      var area = root.querySelector('#need-input');
-      var mic = root.querySelector('.need-mic');
-      var hint = root.querySelector('#need-hint');
-      var timer = 0;
-      function stop(heard) {
-        clearTimeout(timer);
-        mic.setAttribute('aria-pressed', 'false');
-        hint.textContent = 'Describe your challenge in your own words.';
-        if (heard) {
-          if (!area.value.trim()) { area.value = NEED; area.dispatchEvent(new Event('input')); }
-          Proto.toast('Heard you. Check the words, then find capabilities.');
-        }
-      }
-      mic.addEventListener('click', function () {
-        if (mic.getAttribute('aria-pressed') === 'true') { stop(false); return; }
-        mic.setAttribute('aria-pressed', 'true');
-        hint.textContent = 'Listening. Say what you need.';
-        timer = setTimeout(function () { stop(true); }, 2200);
-      });
-      root.querySelector('form').addEventListener('submit', function () {
-        var text = area.value.replace(/\s+/g, ' ').trim();
-        if (!text) { Proto.toast('Describe your need first.'); area.focus(); return; }
-        Proto.state.need = text;
-        Proto.go('confirm-need');
-      });
-      return function () { clearTimeout(timer); };
-    }
-  });
+  /* the + (Create) is its own file now: screens/create.js, a guided flow (4 Dec 2026) */
 
   /* ---------- confirm need: the AI reads the need back ---------- */
   function kv(label, value, wide) {
@@ -214,8 +203,8 @@
         return '<li>' + icon('check') + text + '</li>';
       }).join('') + '</ul></div>' +
       '<div class="foot rise" style="--d:4">' +
-        '<button class="btn btn-primary" type="button" data-go="matches">Looks right, find matches' + icon('arrow') + '</button>' +
-        '<a class="go" href="#/create" data-go="create">Change the need</a>' +
+        '<button class="btn btn-primary" type="button" data-go="need">Looks right, show matches' + icon('arrow') + '</button>' +
+        '<a class="go" href="#/create-need" data-go="create-need">Change the need</a>' +
       '</div>';
   }
   Proto.screen('confirm-need', {
@@ -309,20 +298,23 @@
     }
   });
 
-  /* ---------- request an introduction ---------- */
+  /* ---------- request an introduction (for the match in Proto.state.fit) ---------- */
+  function chosen() { var f = (Proto.FITS || {})[Proto.state.fit]; return f || { name: 'InfraVision AI', contact: { name: 'Maya Laurent', role: 'Solutions director', photo: 'maya', first: 'Maya' } }; }
+  function who(c) { return '<span class="avatar">' + (c.photo ? img(c.photo, c.name) : c.name.split(' ').slice(-2).map(function (w) { return w[0]; }).join('')) + '</span>'; }
   Proto.screen('request-intro', {
     tab: null,
     render: function () {
+      var f = chosen(), c = f.contact;
       return body('',
-        Proto.header({ back: true, title: 'Request an introduction' }) +
+        Proto.header({ back: true, title: 'Ask for an introduction' }) +
         '<div class="card to">' +
-          '<div class="rowitem">' + MAYA_AVATAR + '<div><h3>Maya Laurent</h3><p class="meta">Solutions director · InfraVision AI</p></div><span></span></div>' +
+          '<div class="rowitem">' + who(c) + '<div><h3>' + c.name + '</h3><p class="meta">' + c.role + ' · ' + (f.kind === 'Expert' ? 'Andes Geotecnia' : f.name) + '</p></div><span></span></div>' +
           '<p class="note"><span>About your need</span><span class="when">Smarter railway monitoring</span></p>' +
         '</div>' +
         '<form class="signin-form">' +
           '<div class="field message"><label for="intro-text">Your message</label>' +
-            '<textarea id="intro-text" rows="5">Hi Maya, we are monitoring railway earthworks in Mexico and your analytics work looks like a fit. Could we talk about a pilot?</textarea>' +
-            '<p class="cap">Maya sees your name, your company and this need.</p></div>' +
+            '<textarea id="intro-text" rows="5">Hi ' + c.first + ', we are monitoring railway earthworks in Mexico and your work looks like a fit. Could we talk about a pilot?</textarea>' +
+            '<p class="cap">' + c.first + ' sees your name, your company and this need. You can edit the message.</p></div>' +
           '<div class="foot"><button class="btn btn-primary" type="submit">Send request' + icon('arrow') + '</button></div>' +
         '</form>');
     },
@@ -335,15 +327,16 @@
   Proto.screen('intro-sent', {
     tab: null,
     render: function () {
+      var f = chosen(), c = f.contact;
       return body('',
         '<div class="sent">' + Proto.mark('play') +
           '<h1 class="disp sent-line">Intro<br>sent.</h1>' +
-          '<p class="sent-text">Maya Laurent has your introduction. We will tell you when she answers.</p>' +
-          '<dl class="pairs">' + kv('To', 'Maya Laurent') + kv('About', 'Railway monitoring') + '</dl>' +
+          '<p class="sent-text">' + c.name + ' has your request. Most people answer within 2 days. We will tell you the moment ' + c.first + ' does.</p>' +
+          '<dl class="pairs">' + kv('To', c.name) + kv('About', 'Railway monitoring') + '</dl>' +
         '</div>' +
         '<div class="foot">' +
-          '<button class="btn btn-primary" type="button" data-go="home">Back to home' + icon('arrow') + '</button>' +
-          '<a class="go" href="#/matches" data-go="matches">See other matches</a>' +
+          '<button class="btn btn-primary" type="button" data-go="need">Back to your need' + icon('arrow') + '</button>' +
+          '<a class="go" href="#/home" data-go="home">Go home</a>' +
         '</div>');
     }
   });

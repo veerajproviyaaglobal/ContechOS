@@ -1,9 +1,17 @@
 /* The shell: presentation frame, phone canvas, screen wrapper, sub-screen header, toast, placeholder. */
 :root {
   --stage-ground: #E4E0D6;
-  --device-line: #1A1D24;
-  --device-radius: 44px;
-  --device-border: 8px;
+  /* iPhone 15 Pro: 393 x 852 screen, 12px black bezel, 3px titanium edge */
+  --screen-w: 393px;
+  --screen-h: 852px;
+  --screen-radius: 55px;
+  --bezel: 12px;
+  --rim: 3px;
+  --device-w: calc(var(--screen-w) + 2 * (var(--bezel) + var(--rim)));
+  --device-h: calc(var(--screen-h) + 2 * (var(--bezel) + var(--rim)));
+  --status-height: 54px;
+  --home-gap: 21px;
+  --titanium: linear-gradient(145deg, #C9C4BB, #7D7972 30%, #B8B3AA 55%, #6F6B65 80%, #BDB8AF);
   --presenter-width: 233px;
   --fit: 1;
   --motion-screen: 320ms;
@@ -17,11 +25,37 @@ body { background: var(--stage-ground); color: var(--color-text); font-family: v
 /* ---------- presentation layout (desktop / laptop) ---------- */
 .stage { min-height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   column-gap: var(--space-7); padding: var(--space-5); }
-.phone-fit { grid-column: 2; width: calc(390px * var(--fit)); height: calc(844px * var(--fit)); }
-.phone { position: relative; width: 390px; height: 844px; overflow: hidden; border-radius: var(--device-radius);
-  background: var(--color-page); transform: scale(var(--fit)); transform-origin: 0 0;
-  box-shadow: 0 0 0 var(--device-border) var(--device-line), 0 34px 89px rgba(14, 26, 62, 0.16); }
+.phone-fit { grid-column: 2; width: calc(var(--device-w) * var(--fit)); height: calc(var(--device-h) * var(--fit)); }
+.iphone { position: relative; width: var(--device-w); height: var(--device-h); padding: var(--bezel);
+  border: var(--rim) solid transparent; border-radius: calc(var(--screen-radius) + var(--bezel) + var(--rim));
+  background: linear-gradient(#0A0A0C, #0A0A0C) padding-box, var(--titanium) border-box;
+  box-shadow: 0 34px 89px rgba(14, 26, 62, 0.18), 0 8px 21px rgba(14, 26, 62, 0.10);
+  transform: scale(var(--fit)); transform-origin: 0 0; }
+.iph-btn { position: absolute; width: 4px; background: var(--titanium); }
+.iph-action, .iph-vol-up, .iph-vol-down { left: calc(var(--rim) * -1 - 4px); border-radius: 2px 0 0 2px; }
+.iph-action { top: 120px; height: 34px; }
+.iph-vol-up { top: 178px; height: 62px; }
+.iph-vol-down { top: 252px; height: 62px; }
+.iph-side { right: calc(var(--rim) * -1 - 4px); top: 210px; height: 100px; border-radius: 0 2px 2px 0; }
+.phone { position: relative; width: var(--screen-w); height: var(--screen-h); overflow: hidden;
+  border-radius: var(--screen-radius); background: var(--color-page); }
 #app { height: 100%; }
+/* the app keeps clear of the status bar and the home bar, its own background runs under them */
+html:not(.bare) .phone .app { padding-top: var(--status-height); padding-bottom: var(--home-gap); }
+
+/* iOS chrome drawn over the app; light on dark screens */
+.status-bar { position: absolute; z-index: 25; top: 0; left: 0; right: 0; height: var(--status-height);
+  display: grid; grid-template-columns: 1fr 125px 1fr; align-items: center; padding-top: 2px;
+  color: var(--color-text); pointer-events: none; }
+.sb-time { justify-self: center; padding-left: 13px; font: 600 17px/1 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  letter-spacing: -0.02em; }
+.sb-icons { grid-column: 3; justify-self: center; display: flex; align-items: center; gap: 6px; padding-right: 8px; }
+.sb-icons svg { fill: currentColor; }
+.sb-icons .sb-case { stroke: currentColor; opacity: 0.4; }
+.island { position: absolute; z-index: 30; top: 11px; left: 50%; width: 125px; height: 37px; margin-left: -62.5px;
+  border-radius: 19px; background: #000; pointer-events: none; }
+.home-ind { position: absolute; z-index: 30; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69.5px;
+  border-radius: 3px; background: var(--color-text); pointer-events: none; }
 
 .presenter { grid-column: 1; justify-self: end; width: var(--presenter-width); font-size: var(--type-body);
   line-height: var(--leading-text); color: var(--color-text); }
@@ -61,20 +95,22 @@ body { background: var(--stage-ground); color: var(--color-text); font-family: v
   .phone-fit { grid-column: 1; }
 }
 
-/* ---------- only the app: ?bare (390 x 844) and real phones (full window) ---------- */
+/* ---------- only the app: ?bare (393 x 852) and real phones (full window) ---------- */
 .bare body { background: var(--color-page); }
-.bare .presenter { display: none; }
+.bare .presenter, .bare .iph-btn, .bare .status-bar, .bare .island, .bare .home-ind { display: none; }
 .bare .stage { display: block; min-height: 0; padding: 0; }
-.bare .phone-fit { width: 390px; height: 844px; }
-.bare .phone { transform: none; border-radius: 0; box-shadow: none; }
-.bare.fluid .phone-fit, .bare.fluid .phone { width: 100vw; height: 100vh; height: 100dvh; }
+.bare .phone-fit, .bare .iphone { width: var(--screen-w); height: var(--screen-h); }
+.bare .iphone { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.bare .phone { border-radius: 0; }
+.bare.fluid .phone-fit, .bare.fluid .iphone, .bare.fluid .phone { width: 100vw; height: 100vh; height: 100dvh; }
+/* a real iPhone: keep clear of its own notch or island and home bar */
+.bare.fluid .app { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 
 /* ---------- screen wrapper ---------- */
 .screen { position: relative; overflow: hidden; }
 .screen-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto;
   scrollbar-width: none; overscroll-behavior: contain; }
 .screen-scroll::-webkit-scrollbar { display: none; }
-.screen .nav { margin-top: 0; }
 /* a photo must not set the height of a block that stretches (the body is as tall as its content, or the screen) */
 .screen .hero > img { position: absolute; inset: 0; }
 .screen a { -webkit-tap-highlight-color: transparent; }
@@ -102,10 +138,85 @@ body { background: var(--stage-ground); color: var(--color-text); font-family: v
   color: var(--color-dark-text); font-size: var(--type-body); font-weight: var(--weight-medium); line-height: 1.35;
   text-align: center; opacity: 0; transform: translateY(8px); pointer-events: none;
   transition: opacity var(--motion-screen) ease-out, transform var(--motion-screen) cubic-bezier(.16, 1, .3, 1); }
-.toast.above-nav { bottom: calc(var(--nav-height) + var(--space-4) + var(--space-4)); }
+.toast.above-nav { bottom: calc(var(--nav-height) + var(--nav-lift, 21px) + var(--space-4)); }
 .toast.show { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; transform: none; } }
 
 /* ---------- placeholder for a screen that is not registered ---------- */
 .soon { margin: auto 0; display: grid; row-gap: var(--space-2); justify-items: start; padding-bottom: var(--space-8); }
 .soon-text { color: var(--color-text-2); margin-top: var(--space-2); }
+
+/* ---------- the tap button (top bar, left): NFC / QR contact swap ---------- */
+.tap { width: var(--avatar); height: var(--avatar); display: grid; place-items: center; padding: 0;
+  border: var(--line-bold) solid var(--color-text); border-radius: var(--radius-control);   /* the 8 corner of every button, like the nav's New tile */ background: none; color: var(--color-text); cursor: pointer;
+  transition: transform var(--motion-press) ease-out, border-color var(--motion-press) ease-out; }
+.screen .tap:active { transform: scale(0.97); }
+.tap .icon { width: 22px; height: 22px; }
+/* on arrival the waves beside the phone light one after another, twice, then rest */
+.tap-waves path { animation: tap-wave 1.6s ease-in-out 2 both; }
+.tap-waves path:nth-of-type(2) { animation-delay: 0.12s; }
+.tap-waves path:nth-of-type(3) { animation-delay: 0.24s; }
+@keyframes tap-wave { 0%, 100% { opacity: 1; } 30% { opacity: 0.3; } 60% { opacity: 1; } }
+.still .tap-waves path { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tap-waves path { animation: none; } }
+
+/* ---------- bottom nav: the glass bar (Veeraj's pick, option D, 4 Dec 2026) ----------
+   Floats over the screen; content scrolls behind the glass. The tab you are on opens into a navy pill that
+   shows its name. One pill slides between tabs (app.js settles it on every screen change). */
+:root {
+  --nav-edge: var(--space-5);          /* 21: a long, thin bar on the content's own edge */
+  --nav-lift: var(--space-6);          /* 34 = the home bar's 13 + 21: the same 21 gap below the bar as at its sides */
+  --nav-pad: var(--space-2);
+  --nav-icon-stroke: 2.5;              /* a touch heavier than the app's 2.25 (Veeraj, 4 Dec 2026) */
+  --nav-rise: 7px;                     /* how far the icon of the tab you are on lifts to make room for its name */
+  --nav-radius: var(--radius-card);    /* 13, as the brand gives the nav bar and every card */
+  --nav-glass: rgba(255, 255, 255, 0.78);   /* the app's white panel, frosted */
+  --nav-glide: 460ms cubic-bezier(0.32, 0.72, 0, 1);   /* fast out, long soft settle, no overshoot */
+}
+/* five equal columns: icons never move sideways. The tab you are on: no shape behind it (Veeraj, 4 Dec 2026),
+   its icon lifts and turns solid navy, and its name rises in under it. */
+.nav { position: absolute; z-index: 10; left: var(--nav-edge); right: var(--nav-edge); bottom: var(--nav-lift);
+  height: var(--nav-height); padding: 0 var(--nav-pad); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+  background: var(--nav-glass); border: var(--line-width) solid var(--color-line); border-radius: var(--nav-radius);
+  -webkit-backdrop-filter: blur(21px) saturate(1.4); backdrop-filter: blur(21px) saturate(1.4);
+  box-shadow: 0 1px 2px rgba(14, 26, 62, 0.05), 0 8px 21px rgba(14, 26, 62, 0.08); }   /* the cards' hairline, a low soft lift */
+.bare.fluid .nav { bottom: max(var(--space-4), env(safe-area-inset-bottom)); }
+
+.nav-tab { position: relative; z-index: 1; height: calc(var(--nav-height) - 2 * var(--space-2)); display: grid; place-items: center;
+  color: var(--color-text-2); text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: color 300ms ease-out, transform var(--motion-press) ease-out; }
+.nav-tab[aria-current="page"] { color: var(--color-text); }
+.nav-tab .nav-ic { transition: transform var(--nav-glide); }
+/* the name uses the app's label style (capitals, spaced), as in "01 · INTRODUCTION" */
+.nav-lbl { position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; font-size: 10px;
+  font-weight: var(--weight-strong); line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap;
+  opacity: 0; transform: translateY(4px); transition: opacity 200ms ease-out, transform var(--nav-glide); }
+.nav-tab[aria-current="page"] .nav-ic { transform: translateY(calc(var(--nav-rise) * -1)); }
+.nav-tab[aria-current="page"] .nav-lbl { opacity: 1; transform: none; transition-delay: 80ms, 0s; }
+
+.nav-ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: var(--nav-icon-stroke);
+  stroke-linecap: round; stroke-linejoin: round; }
+.nav-ic .solid { fill: transparent; transition: fill 300ms ease-out; }
+.nav-ic .cut { transition: stroke 300ms ease-out, fill 300ms ease-out; }
+.nav-tab[aria-current="page"] .nav-ic .solid { fill: currentColor; }
+.nav-tab[aria-current="page"] .nav-ic .cut { stroke: var(--color-panel); }
+.nav-tab[aria-current="page"] .nav-ic .cut-fill { fill: var(--color-panel); }
+
+/* New: the brand's orange Create tile, with the 8 corner of every button in the app */
+.nav-new { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: var(--radius-control); background: var(--color-action); color: var(--color-on-action);
+  transition: transform var(--motion-press) ease-out, box-shadow 300ms ease-out; -webkit-tap-highlight-color: transparent; }
+.nav-new .nav-ic { width: 20px; height: 20px; stroke-width: 2.8; }
+.nav-new[aria-current="page"] { box-shadow: 0 0 0 2px var(--color-panel), 0 0 0 4px var(--color-text); }
+.screen .nav-tab:active, .screen .nav-new:active { transform: scale(0.94); }
+
+/* set-up frame: the previous tab is shown without motion, then the change animates */
+.nav.instant .nav-tab, .nav.instant .nav-lbl, .nav.instant .nav-ic,
+.nav.instant .nav-ic .solid, .nav.instant .nav-ic .cut { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-tab, .nav-lbl, .nav-ic, .nav-ic .solid, .nav-ic .cut { transition: none; }
+}
+
+/* screens with a nav: content runs to the bottom, behind the glass, and can scroll clear of it */
+html:not(.bare) .phone .app:has(> .nav) { padding-bottom: 0; }
+.screen:has(> .nav) .screen-scroll { padding-bottom: calc(var(--nav-height) + var(--nav-lift) + var(--space-4)); }

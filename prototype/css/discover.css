@@ -103,3 +103,8 @@
   .dv-in { animation: none; }
   .dv-row, .dv-cat, .dv-clear { transition: none; }
 }
+
+/* rows with no screen behind them are plain text; empty sections say so (4 Dec 2026) */
+.dv-static { cursor: default; }
+.dv-none { margin-top: var(--space-3); }
+.dv-uc { margin-top: var(--space-3); font-size: var(--type-body); font-weight: var(--weight-strong); text-decoration: underline; text-underline-offset: 3px; }

@@ -93,19 +93,51 @@
   var backing = false;
   var toastTimer = 0;
 
+  /* Prototype 2 nav: Home · Discover · New · Events · REX, as in Figma (Veeraj's decision N1, 2 Dec 2026). [go to, label, icon, tab key] */
   var TABS = [
-    ['home', 'Home', 'home'], ['discover', 'Discover', 'compass'], ['create', 'Create', 'plus'],
-    ['events', 'Events', 'calendar'], ['rex', 'REX', 'proof']
+    ['home', 'Home', 'home', 'home'], ['discover', 'Discover', 'compass', 'discover'], ['create', 'New', 'plus', 'create'],
+    ['events', 'Events', 'calendar', 'events'], ['rex', 'REX', 'shield', 'rex']
   ];
 
   function icon(name) { return '<svg class="icon" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
 
-  function navHtml(tab) {
+  /* Nav icons: one family on a 24 grid; .solid fills on the tab you are on, .cut is drawn in the pill's navy. */
+  var NAV_ICONS = {
+    home: '<path class="solid" d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.25v-5.5h-5.5V20H5a1 1 0 0 1-1-1z"/>',
+    compass: '<circle class="solid" cx="12" cy="12" r="8.75"/><path class="cut cut-fill" d="m15.25 8.75-2 4.5-4.5 2 2-4.5z"/>',
+    plus: '<path d="M12 4.5v15M4.5 12h15"/>',
+    calendar: '<rect class="solid" x="3.75" y="5.5" width="16.5" height="15" rx="2"/><path class="cut" d="M3.75 10.25h16.5"/><path d="M8 3.25v4M16 3.25v4"/>',
+    shield: '<path class="solid" d="M12 3.5 19 6.2v5.3c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6.2z"/><path class="cut" d="m9 12 2.2 2.2 3.8-3.9"/>'
+  };
+  var navTab = null;   // the tab of the last screen shown, so the pill can slide from it
+
+  function navHtml() {
     return '<nav class="nav" aria-label="Main">' + TABS.map(function (t) {
-      var inner = t[0] === 'create' ? '<span class="plus">' + icon(t[2]) + '</span>' : icon(t[2]);
-      return '<a href="#/' + t[0] + '" data-go="' + t[0] + '"' + (t[0] === 'create' ? ' class="create"' : '') +
-        (t[0] === tab ? ' aria-current="page"' : '') + '>' + inner + t[1] + '</a>';
+      var ic = '<svg class="nav-ic" viewBox="0 0 24 24" aria-hidden="true">' + NAV_ICONS[t[2]] + '</svg>';
+      if (t[3] === 'create') return '<a class="nav-new" href="#/' + t[0] + '" data-go="' + t[0] + '" data-tab="create" aria-label="' + t[1] + '">' + ic + '</a>';
+      return '<a class="nav-tab" href="#/' + t[0] + '" data-go="' + t[0] + '" data-tab="' + t[3] + '">' + ic +
+        '<span class="nav-lbl">' + t[1] + '</span></a>';
     }).join('') + '</nav>';
+  }
+
+  /* The screen is re-drawn on every route, so the nav is set to the previous tab first, then moved to the new one:
+     the old icon settles and its name fades out while the new icon lifts, turns solid and its name rises in. */
+  function settleNav(root, tab) {
+    var prev = navTab;
+    navTab = tab || null;
+    var nav = root.querySelector('.nav');
+    if (!nav) return;
+    var from = prev && prev !== navTab && nav.querySelector('[data-tab="' + prev + '"]') ? prev : null;
+    nav.classList.add('instant');
+    setNav(nav, from || navTab);
+    void nav.offsetWidth;
+    nav.classList.remove('instant');
+    if (from) setNav(nav, navTab);
+  }
+  function setNav(nav, key) {
+    Array.prototype.forEach.call(nav.querySelectorAll('[data-tab]'), function (a) {
+      if (a.getAttribute('data-tab') === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
   }
 
   function placeholder(id) {
@@ -117,7 +149,7 @@
 
   function currentId() {
     var id = location.hash.replace(/^#\/?/, '').split('?')[0];
-    return id || 'login';
+    return id || 'login';   // a fresh visit starts at the welcome screen
   }
 
   function render(id, dir) {
@@ -131,9 +163,10 @@
     catch (e) { html = placeholder(id); if (window.console) console.error('screen "' + id + '" failed to render', e); }
     var tab = def && def.tab ? def.tab : null;
     app.innerHTML = '<main class="screen app enter' + (dir === 'back' ? ' enter-back' : '') + '" data-screen="' + id + '">' +
-      '<div class="screen-scroll">' + html + '</div>' + (tab ? navHtml(tab) : '') + '</main>';
+      '<div class="screen-scroll">' + html + '</div>' + (tab ? navHtml() : '') + '</main>';
     var root = app.firstChild;
     root.querySelector('.screen-scroll').scrollTop = 0;
+    settleNav(root, tab);
     growAreas(root);
     document.documentElement.setAttribute('data-current', id);
     markJump(id);
@@ -187,6 +220,7 @@
 
   var Proto = window.Proto = {
     state: {},
+    screens: screens,
 
     screen: function (id, def) {
       screens[id] = def || {};
@@ -206,7 +240,7 @@
     back: function () {
       var id = currentId();
       var target = stack.length > 1 ? stack[stack.length - 2]
-        : (id === 'signin' || id === 'create-account') ? 'login' : 'home';
+        : (id === 'signin' || id === 'create-account' || id === 'verify') ? (id === 'verify' ? 'create-account' : 'login') : 'home';
       if (target === id) return;
       backing = true;
       location.hash = '#/' + target;
@@ -221,10 +255,11 @@
           '</button><h1 class="bar-title">' + (opts.title || '') + '</h1></header>';
       }
       return '<header class="bar">' +
-        '<a class="lockup" href="#/home" data-go="home" aria-label="ConTech OS, home"><svg class="mark" aria-hidden="true"><use href="#m-32"/></svg>' +
-        '<span class="wm" aria-hidden="true">ConTech<i>OS</i></span></a>' +
+        /* the tap button: NFC / QR contact swap, one tap from every top screen. Paths inline so each wave can light in turn */
+        '<button class="tap" type="button" data-go="nfc" aria-label="Tap to connect, by NFC or QR">' +
+        '<svg class="icon tap-waves" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="12" x="2" y="6" rx="1.5"/>' +
+        '<path d="M13 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M16.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M19.91 4.1a15.91 15.91 0 0 1 0 15.8"/></svg></button>' +
         '<span class="bar-tools">' +
-        '<button class="bell" type="button" data-go="nfc" aria-label="Connect by NFC">' + icon('nfc') + '</button>' +
         '<button class="bell" type="button" data-go="notifications" aria-label="Notifications">' + icon('bell') + '</button>' +
         '<button class="avatar" type="button" data-go="profile" aria-label="John, your profile">J</button>' +
         '</span></header>';
@@ -295,7 +330,14 @@
     var fwd = event.target.closest('[data-forward]');
     if (fwd) { event.preventDefault(); Proto.forward(); return; }
     var go = event.target.closest('[data-go]');
-    if (go) { event.preventDefault(); Proto.go(go.getAttribute('data-go')); return; }
+    if (go) {
+      event.preventDefault();
+      if (go.getAttribute('data-go') === 'meeting') {
+        Proto.state.meet = go.getAttribute('data-meet') || 'maya';
+        Proto.state.meetPick = go.hasAttribute('data-pick');
+      }
+      Proto.go(go.getAttribute('data-go')); return;
+    }
     var dead = event.target.closest('#app a[href="#"]');
     if (dead) event.preventDefault();
   });
@@ -305,7 +347,7 @@
   });
 
   document.addEventListener('keydown', function (event) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;   /* a screen used the key itself */
     var el = document.activeElement;
     if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
     if (el && el.isContentEditable) return;
@@ -317,7 +359,7 @@
   function fit() {
     var root = document.documentElement;
     if (root.classList.contains('bare')) { root.style.removeProperty('--fit'); return; }
-    var scale = Math.min(1, (window.innerHeight - 64) / 844);
+    var scale = Math.min(1, (window.innerHeight - 64) / 882);   // the whole iPhone, frame included
     root.style.setProperty('--fit', String(Math.max(0.5, Math.round(scale * 1000) / 1000)));
   }
 
