@@ -244,4 +244,7 @@ The Figma Events section is thin (see the table above). The prototype now fills 
 | `organiser`, `event-map` | The organiser and their events; the venue on a drawn map with directions |
 | `event-mode`, `event-meet`, `event-chat` | Event mode: live counts, your status (Available / Busy / Hidden), a List / Live map switch, every guest with a live status and Meet / Invite / Connect, asking one to meet with a calendar invite, the event's group chat |
 | `event-guests` | Who to meet there, before an event: the people going, with Meet / Invite / Connect |
-
+| `calendar` | The Calendar (Events tab, button by the title): a week strip with dots, Next to the next busy day, and the day's events and meetings in time order with their status (Waiting · Accepted · Asks you); Accept / Decline right on the row |
+| `meeting-view` | One meeting: who, when, where, status; Accept / Decline if they asked you; Google / Outlook / .ics if you asked; Message them |
+| `dm` | A private one-to-one chat with anyone (event guests, Discover people) |
+| Shared, every screen | The **bell** on every screen with a header, with an unread number; navy **pop-ups** for meeting answers and invites (Accept / Decline); the **Connect sheet** (Connect · Message privately · Invite to chats) and the **chat picker** (the event chat plus community chats), in `js/social.js` |
