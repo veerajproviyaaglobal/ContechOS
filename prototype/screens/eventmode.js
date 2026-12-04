@@ -57,17 +57,40 @@
   };
   Object.keys(PEOPLE).forEach(function (k) { PEOPLE[k].forEach(function (g) { g.email = mail(g.name, g.company); }); });
 
-  /* ---------- live status and the venue map (Veeraj, 4 Dec 2026: "show live event map and who's online and who's available") ----------
-     Privacy: the map shows only the area someone is in, never an exact spot; only people who share appear; Hidden takes you off.
-     x, y, w, h: the area on the floor plan, in % of the map */
+  /* ---------- live status and the venue map (Veeraj, 4 Dec 2026: "show live event map and who's online and who's available";
+     drawn like his festival-map reference: soft areas, roads, dotted paths, facility badges, a legend, a compass; brand colours,
+     no mascots). Privacy: the map shows only the area someone is in, never an exact spot; only people who share appear;
+     Hidden takes you off. The plan is drawn on a 600 x 520 canvas; spots are where faces sit in each area. */
   var ZONES = {
-    stage: { name: 'Main stage', x: 3, y: 4, w: 40, h: 38 },
-    hallA: { name: 'Hall A · stands', x: 47, y: 4, w: 50, h: 38 },
-    roomB: { name: 'Innovation Hall, room B', short: 'Room B', x: 3, y: 48, w: 27, h: 48 },
-    cafe: { name: 'Café, Hall C', short: 'Café', x: 34, y: 48, w: 38, h: 48 },
-    entrance: { name: 'Entrance', x: 76, y: 48, w: 21, h: 48 }
+    stage: { name: 'Main stage', box: [250, 200, 170, 150], spots: [[300, 250], [345, 245], [385, 262]] },
+    hallA: { name: 'Hall A · stands', short: 'Hall A', box: [340, 45, 220, 115], spots: [[392, 128], [436, 128], [480, 128]] },
+    roomB: { name: 'Innovation Hall, room B', short: 'Room B', box: [40, 385, 145, 95], spots: [[92, 448], [136, 448], [114, 418]] },
+    cafe: { name: 'Café, Hall C', short: 'Café', box: [255, 400, 200, 85], spots: [[298, 455], [342, 455], [386, 455]] },
+    entrance: { name: 'Entrance', box: [40, 205, 130, 105], spots: [[86, 282], [128, 282], [107, 255]] }
   };
-  var YOU_AT = 'cafe', WALK = { stage: 3, hallA: 4, roomB: 2, cafe: 0, entrance: 1 };
+  var YOU_PT = [425, 470];
+  var FAC = [
+    { k: 'checkin', name: 'Check-in', at: [152, 262], zone: 'entrance', note: 'Show your pass here' },
+    { k: 'info', name: 'Info point', at: [212, 188], zone: 'entrance', note: 'Lost and found, help' },
+    { k: 'food', name: 'Food court', at: [505, 260], zone: 'stage', note: 'Open 11:30 to 15:00' },
+    { k: 'wc', name: 'Toilets', at: [505, 318], zone: 'stage', note: '' },
+    { k: 'wc', name: 'Toilets', at: [212, 440], zone: 'roomB', note: '' },
+    { k: 'power', name: 'Charging', at: [490, 440], zone: 'cafe', note: 'Phones and laptops' },
+    { k: 'meet', name: 'Meeting point A', at: [300, 175], zone: 'stage', note: 'A good place to meet someone' },
+    { k: 'meet', name: 'Meeting point B', at: [220, 370], zone: 'roomB', note: 'A good place to meet someone' },
+    { k: 'park', name: 'Parking', at: [105, 78], zone: 'entrance', note: 'Visitors, 400 places' }
+  ];
+  var FAC_ICON = {   /* tiny glyphs inside the badges, drawn for the map at 24 x 24 */
+    checkin: '<path d="m7 12.5 3.2 3.2L17 9"/>',
+    info: '<path d="M12 11v6"/><path d="M12 7.5h.01"/>',
+    food: '<path d="M8 4v6a2 2 0 0 0 4 0V4"/><path d="M10 10v10"/><path d="M16 20V4c2 1 3 3.5 3 6.5h-3"/>',
+    wc: '<circle cx="12" cy="6" r="2"/><path d="M9 21v-6H7.5l1-6h7l1 6H15v6"/>',
+    power: '<path d="m13 3-7 10h6l-1 8 7-10h-6z"/>',
+    meet: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/>',
+    park: '<path d="M9 19V5h4.5a4 4 0 0 1 0 8H9"/>'
+  };
+  var LEGEND = [['checkin', 'Check-in'], ['info', 'Info'], ['food', 'Food'], ['wc', 'Toilets'], ['power', 'Charging'], ['meet', 'Meeting point'], ['park', 'Parking']];
+  var YOU_AT = 'cafe', WALK = { stage: 3, hallA: 4, roomB: 2, cafe: 0, entrance: 2 };
   var CROWD = { stage: 31, hallA: 26, roomB: 6, cafe: 12, entrance: 5 };   /* the others sharing their area, as plain dots */
   var LIVE_COUNT = { free: 38, busy: 12 };
   var ST_TEXT = { free: 'Available now', busy: 'Busy', away: 'Away' };
@@ -88,42 +111,91 @@
     return '<p class="em-counts"><span class="em-st em-free"><i aria-hidden="true"></i>' + free + ' available now</span>' +
       '<span class="em-st em-busy"><i aria-hidden="true"></i>' + LIVE_COUNT.busy + ' in meetings</span><span class="cap">' + ev().count + ' here</span></p>';
   }
-  /* a small seeded spread of dots inside an area, so the map looks the same every time */
+  /* the drawn plan: grounds, roads, paths, buildings, trees, labels. Faces, dots and badges sit on top as HTML */
+  function plan() {
+    function tree(x, y, r) { return '<g transform="translate(' + x + ' ' + y + ')"><path d="M0 ' + (-r * 1.6) + 'L' + r + ' ' + (r * .4) + 'H' + (-r) + 'Z" fill="#8FB59C"/><path d="M0 ' + (-r * 1.05) + 'L' + (r * 1.2) + ' ' + (r * 1.1) + 'H' + (-r * 1.2) + 'Z" fill="#7AA88A"/><rect x="-1.5" y="' + (r * 1.1) + '" width="3" height="' + (r * .6) + '" fill="#6B5B45"/></g>'; }
+    function label(x, y, t, big) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" class="em-pl' + (big ? ' em-pl-big' : '') + '">' + t + '</text>'; }
+    var standRows = '';
+    for (var r = 0; r < 2; r++) for (var c = 0; c < 7; c++) standRows += '<rect x="' + (356 + c * 29) + '" y="' + (72 + r * 22) + '" width="22" height="14" rx="3" fill="#D9DDE8"/>';
+    return '<svg class="em-plan" viewBox="0 0 600 520" aria-hidden="true">' +
+      '<rect width="600" height="520" fill="#E7EDE4"/>' +
+      /* the site: a soft bone plot on the grass */
+      '<path d="M22 30 Q20 12 44 12 H572 Q590 12 588 34 L584 492 Q584 508 566 508 H40 Q22 508 22 490 Z" fill="#F6F3EC"/>' +
+      /* lawns */
+      '<path d="M200 22 Q300 10 330 40 L320 165 Q250 180 200 150 Z" fill="#DCE8DA"/>' +
+      '<path d="M470 190 Q585 180 578 300 Q560 380 470 372 Z" fill="#DCE8DA"/>' +
+      /* roads (grey) and the walking paths (dotted navy) */
+      '<path d="M0 150 H190 Q205 150 205 165 V505" stroke="#D3D0C7" stroke-width="16" fill="none" stroke-linecap="round"/>' +
+      '<path d="M205 360 H600" stroke="#D3D0C7" stroke-width="12" fill="none"/>' +
+      '<g stroke="#0E1A3E" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" fill="none" opacity=".55">' +
+        '<path d="M170 258 Q215 258 250 270"/><path d="M335 200 V160"/><path d="M335 350 V400"/><path d="M185 432 H255"/><path d="M420 275 Q470 275 495 265"/></g>' +
+      /* parking */
+      '<rect x="40" y="40" width="130" height="80" rx="14" fill="#E6E9F0"/>' +
+      '<g stroke="#FFFFFF" stroke-width="2">' + [0, 1, 2, 3, 4].map(function (i) { return '<path d="M' + (58 + i * 24) + ' 92 v20"/>'; }).join('') + '</g>' +
+      label(105, 62, 'Parking') +
+      /* hall A with its stand rows */
+      '<rect x="340" y="45" width="220" height="115" rx="16" fill="#FFFFFF" stroke="#C9CEDB" stroke-width="2"/>' + standRows + label(450, 63, 'Hall A · stands', true) +
+      /* the main stage: a round arena, like the reference's main arena */
+      '<ellipse cx="335" cy="275" rx="88" ry="76" fill="#FFFFFF" stroke="#C9CEDB" stroke-width="2"/>' +
+      '<ellipse cx="335" cy="275" rx="62" ry="52" fill="none" stroke="#E2E5EC" stroke-width="2"/>' +
+      '<rect x="300" y="210" width="70" height="14" rx="4" fill="#13224F"/>' + label(335, 314, 'Main stage', true) +
+      /* entrance */
+      '<path d="M40 225 Q40 205 60 205 H150 Q170 205 170 225 V290 Q170 310 150 310 H60 Q40 310 40 290 Z" fill="#FFFFFF" stroke="#C9CEDB" stroke-width="2"/>' +
+      '<path d="M40 245 H22" stroke="#0E1A3E" stroke-width="3" marker-end="url(#em-arrow)"/>' + label(105, 228, 'Entrance', true) +
+      /* room B, café */
+      '<rect x="40" y="385" width="145" height="95" rx="14" fill="#FFFFFF" stroke="#C9CEDB" stroke-width="2"/>' + label(112, 403, 'Room B', true) +
+      '<rect x="255" y="400" width="200" height="85" rx="14" fill="#FFFFFF" stroke="#C9CEDB" stroke-width="2"/>' + label(355, 418, 'Café · Hall C', true) +
+      /* trees, a few, outside only */
+      tree(232, 60, 9) + tree(262, 95, 11) + tree(220, 120, 8) + tree(300, 70, 8) + tree(515, 215, 10) + tree(548, 240, 8) + tree(540, 345, 10) + tree(555, 450, 9) + tree(30, 360, 8) +
+      /* compass */
+      '<g transform="translate(560 492)" class="em-compass"><circle r="13" fill="#FFFFFF" stroke="#C9CEDB"/><path d="M0 -9 L4 2 H-4 Z" fill="#0E1A3E"/><path d="M0 9 L4 -2 H-4 Z" fill="#C9CEDB"/></g>' +
+      '<text x="560" y="472" text-anchor="middle" class="em-pl">N</text>' +
+      '<defs><marker id="em-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#0E1A3E"/></marker></defs>' +
+      '</svg>';
+  }
+  function pos(x, y) { return 'left:' + (x / 6).toFixed(2) + '%;top:' + (y / 5.2).toFixed(2) + '%'; }
   function crowd(zk) {
-    var z = ZONES[zk], n = CROWD[zk], seed = zk.length * 7919, out = '';
+    var b = ZONES[zk].box, n = CROWD[zk], seed = zk.length * 7919, out = '';
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     for (var i = 0; i < n; i++) {
-      var st = rnd() < 0.7 ? 'free' : 'busy';
+      var st = rnd() < 0.7 ? 'free' : 'busy', x = b[0] + 14 + rnd() * (b[2] - 28), y = b[1] + 34 + rnd() * (b[3] - 46);
       if (S().mapf !== 'all' && S().mapf !== st) continue;
-      out += '<i class="em-dot em-' + st + '" style="left:' + (z.x + 4 + rnd() * (z.w - 8)).toFixed(1) + '%;top:' + (z.y + 22 + rnd() * (z.h - 28)).toFixed(1) + '%"></i>';
+      out += '<i class="em-dot em-' + st + '" style="' + pos(x, y) + '"></i>';
     }
     return out;
   }
+  function facIcon(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + FAC_ICON[k] + '</svg>'; }
+  function zoomOf() { return S().zoom || (S().zoom = { s: 1, x: 0, y: 0 }); }
   function mapHtml() {
     var f = S().mapf, sel = S().pin, onMap = guests().filter(function (g) { return g.zone && (f === 'all' || g.st === f); });
-    var by = {};
+    var by = {}, z = zoomOf();
     onMap.forEach(function (g) { (by[g.zone] = by[g.zone] || []).push(g); });
-    var html = '<div class="chips em-mapf" role="group" aria-label="Show">' + [['free', 'Available now'], ['busy', 'In a meeting'], ['all', 'Everyone']].map(function (x) {
-      return '<button class="chip" type="button" data-mapf="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="em-map" role="img" aria-label="Live map of Expo Santa Fe: who is where">' +
-        Object.keys(ZONES).map(function (k) {
-          var z = ZONES[k];
-          return '<div class="em-zone" style="left:' + z.x + '%;top:' + z.y + '%;width:' + z.w + '%;height:' + z.h + '%"><span class="em-zone-l">' + (z.short || z.name) + '</span>' +
-            '<span class="em-zone-n">' + (CROWD[k] + guests().filter(function (g) { return g.zone === k; }).length) + '</span></div>';
-        }).join('') +
-        Object.keys(ZONES).map(crowd).join('') +
-        Object.keys(by).map(function (k) {
-          var z = ZONES[k];
-          return by[k].map(function (g, i) {
-            var x = z.x + 10 + (i % 3) * Math.min(14, (z.w - 18) / 2), y = z.y + 30 + Math.floor(i / 3) * 22;
-            return '<button class="em-pin em-' + g.st + (sel === g.key ? ' on' : '') + '" type="button" data-pin="' + g.key + '" style="left:' + x + '%;top:' + y + '%" aria-label="' + g.name + ', ' + ST_TEXT[g.st] + '">' + face(g) + '</button>';
-          }).join('');
-        }).join('') +
-        (mine() === 'hidden' ? '' : '<span class="em-you" style="left:' + (ZONES[YOU_AT].x + ZONES[YOU_AT].w - 9) + '%;top:' + (ZONES[YOU_AT].y + ZONES[YOU_AT].h - 7) + '%"><i></i>You</span>') +
+    return '<div class="chips em-mapf" role="group" aria-label="Show">' + [['free', 'Available now'], ['busy', 'In a meeting'], ['all', 'Everyone']].map(function (x) {
+        return '<button class="chip" type="button" data-mapf="' + x[0] + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="em-mapbox" role="img" aria-label="Live map of Expo Santa Fe: who is where. Drag to move, use plus and minus to zoom">' +
+        '<div class="em-canvas" style="transform:translate(' + z.x + 'px,' + z.y + 'px) scale(' + z.s + ')">' + plan() +
+          Object.keys(ZONES).map(function (k) { return '<span class="em-zcount" style="' + pos(ZONES[k].box[0] + ZONES[k].box[2] - 4, ZONES[k].box[1] + 4) + '">' +
+            (CROWD[k] + guests().filter(function (g) { return g.zone === k; }).length) + '</span>'; }).join('') +
+          Object.keys(ZONES).map(crowd).join('') +
+          FAC.map(function (x, i) { return '<button class="em-fac' + (sel === 'f' + i ? ' on' : '') + '" type="button" data-fac="' + i + '" style="' + pos(x.at[0], x.at[1]) + '" aria-label="' + x.name + '">' + facIcon(x.k) + '</button>'; }).join('') +
+          Object.keys(by).map(function (k) {
+            return by[k].map(function (g, i) {
+              var p = ZONES[k].spots[i % 3];
+              return '<button class="em-pin em-' + g.st + (sel === g.key ? ' on' : '') + '" type="button" data-pin="' + g.key + '" style="' + pos(p[0], p[1] + Math.floor(i / 3) * 24) + '" aria-label="' + g.name + ', ' + ST_TEXT[g.st] + '">' + face(g) + '</button>';
+            }).join('');
+          }).join('') +
+          (mine() === 'hidden' ? '' : '<span class="em-you" style="' + pos(YOU_PT[0], YOU_PT[1]) + '"><i></i>You</span>') +
+        '</div>' +
+        '<div class="em-zoom"><button type="button" data-zoom="1" aria-label="Zoom in">' + icon('plus') + '</button><button type="button" data-zoom="-1" aria-label="Zoom out">' + icon('minus') + '</button></div>' +
       '</div>' +
-      '<p class="em-legend"><span class="em-st em-free"><i></i>Available</span><span class="em-st em-busy"><i></i>Busy</span><span class="cap">Areas only, never an exact spot</span></p>' +
-      '<div class="em-pop" aria-live="polite">' + (sel ? popHtml(guest(sel)) : '<p class="cap em-pop-hint">Tap a face to see who it is and meet them.</p>') + '</div>';
-    return html;
+      '<div class="em-legend">' + LEGEND.map(function (l) { return '<span><i class="em-fac em-fac-s">' + facIcon(l[0]) + '</i>' + l[1] + '</span>'; }).join('') + '</div>' +
+      '<p class="em-legend em-legend-st"><span class="em-st em-free"><i></i>Available</span><span class="em-st em-busy"><i></i>Busy</span><span class="cap">Areas only, never an exact spot</span></p>' +
+      '<div class="em-pop" aria-live="polite">' + (sel && sel[0] === 'f' && FAC[+sel.slice(1)] ? facPop(FAC[+sel.slice(1)]) : sel && !/^f\d/.test(sel) ? popHtml(guest(sel)) : '<p class="cap em-pop-hint">Tap a face or a place. Drag the map to move it.</p>') + '</div>';
+  }
+  function facPop(x) {
+    var w = WALK[x.zone];
+    return '<div class="em-popcard er-in em-facpop"><i class="em-fac em-fac-m">' + facIcon(x.k) + '</i><span class="et-what"><span class="et-title">' + x.name + '</span>' +
+      '<span class="cap">' + (x.note ? x.note + ' · ' : '') + (w ? w + ' min walk from you' : 'Near you') + '</span></span></div>';
   }
   function popHtml(g) {
     var z = ZONES[g.zone], s = S(), walk = WALK[g.zone];
@@ -198,16 +270,55 @@
       var body = root.querySelector('.em-body');
       if (body) body.innerHTML = listHtml();
       var map = root.querySelector('.em-pane-map');
-      if (map) map.innerHTML = mapHtml();
+      if (map) { map.innerHTML = mapHtml(); fitMap(); }
     }
+    /* the map moves with a drag and zooms with + and -. The plan is 600 x 520; it opens fitted to the box */
+    function box() { return root.querySelector('.em-mapbox'); }
+    function apply() { var b = box(), z = zoomOf(); if (!b) return; var c = b.querySelector('.em-canvas'); c.style.transform = 'translate(' + z.x + 'px,' + z.y + 'px) scale(' + z.s + ')'; }
+    function clamp() {
+      var b = box(), z = zoomOf(), W = b.clientWidth, H = b.clientHeight, w = 600 * z.s, h = 520 * z.s;
+      z.x = w <= W ? (W - w) / 2 : Math.min(0, Math.max(W - w, z.x));
+      z.y = h <= H ? (H - h) / 2 : Math.min(0, Math.max(H - h, z.y));
+    }
+    function fitMap() {
+      var b = box(), z = zoomOf(); if (!b) return;
+      z.fit = b.clientWidth / 600;
+      if (!z.ready) { z.s = z.fit; z.x = -(600 * z.s - b.clientWidth) / 2; z.y = -(520 * z.s - b.clientHeight) / 2; z.ready = true; }
+      clamp(); apply();
+    }
+    function zoom(dir) {
+      var b = box(), z = zoomOf(), cx = b.clientWidth / 2, cy = b.clientHeight / 2, s0 = z.s;
+      z.s = Math.min(z.fit * 3, Math.max(z.fit, z.s * (dir > 0 ? 1.4 : 1 / 1.4)));
+      z.x = cx - (cx - z.x) * z.s / s0; z.y = cy - (cy - z.y) * z.s / s0;
+      clamp(); apply();
+    }
+    var drag = null, dragged = 0;
+    root.addEventListener('pointerdown', function (e) {
+      if (!e.target.closest('.em-mapbox') || e.target.closest('.em-zoom')) return;
+      var z = zoomOf(); drag = { x: e.clientX, y: e.clientY, ox: z.x, oy: z.y, moved: false };
+    });
+    root.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+      drag.moved = true; box().classList.add('dragging');
+      var z = zoomOf(); z.x = drag.ox + dx; z.y = drag.oy + dy; clamp(); apply();
+    });
+    function stop() { if (drag && drag.moved) { dragged = Date.now(); var b = box(); if (b) b.classList.remove('dragging'); } drag = null; }
+    root.addEventListener('pointerup', stop); root.addEventListener('pointerleave', stop); root.addEventListener('pointercancel', stop);
+    /* a drag must not count as a tap on a face */
+    root.addEventListener('click', function (e) { if (dragged && Date.now() - dragged < 350) { dragged = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+    setTimeout(fitMap, 0);
     root.addEventListener('input', function (e) { if (e.target.matches('.em-search input')) { S().q = e.target.value; paint(); } });
     root.addEventListener('click', function (e) {
       var t;
       if ((t = e.target.closest('[data-view]'))) {
         S().view = t.getAttribute('data-view');
         root.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === t)); });
-        root.querySelector('.em-pane').innerHTML = paneHtml(); return;
+        root.querySelector('.em-pane').innerHTML = paneHtml(); fitMap(); return;
       }
+      if ((t = e.target.closest('[data-zoom]'))) { zoom(+t.getAttribute('data-zoom')); return; }
+      if ((t = e.target.closest('[data-fac]'))) { var f = 'f' + t.getAttribute('data-fac'); S().pin = S().pin === f ? null : f; paint(); return; }
       if ((t = e.target.closest('[data-mapf]'))) { S().mapf = t.getAttribute('data-mapf'); S().pin = null; paint(); return; }
       if ((t = e.target.closest('[data-pin]'))) { S().pin = S().pin === t.getAttribute('data-pin') ? null : t.getAttribute('data-pin'); paint(); return; }
       if ((t = e.target.closest('[data-mystatus]'))) {
