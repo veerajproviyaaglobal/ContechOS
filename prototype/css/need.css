@@ -151,17 +151,18 @@
 .sw-btn:active, .sw-btn.lit { transform: scale(1.08); }
 .sw-pass.lit { border-color: var(--color-text); background: var(--color-text); color: var(--color-panel); }
 .sw-ask.lit { border-color: var(--color-action); background: var(--color-action); color: var(--color-on-action); }
-/* Discover: three labelled actions (Veeraj's reference, 4 Dec 2026). Schedule is the one orange action, a rounded square, larger;
-   Connect is a white circle like Pass, and only turns orange while a card is dragged towards it */
-.sw-actions-3 { grid-template-columns: 1fr auto 1fr; align-items: start; column-gap: var(--space-3); }
-.sw-act { display: grid; justify-items: center; row-gap: var(--space-1); }
-.sw-act-l { font-size: var(--type-caption); color: var(--color-text-2); text-align: center; white-space: nowrap; }
-.sw-btn.sw-connect:not(.lit) { background: var(--color-panel); border-color: var(--color-line-strong); color: var(--color-text); }
-.sw-btn.sw-meet { width: calc(var(--touch) + var(--space-3)); height: calc(var(--touch) + var(--space-3)); border-radius: var(--radius-card);
-  background: var(--color-action); border-color: var(--color-action); color: var(--color-on-action); }
+/* Discover: three labelled actions (Veeraj's reference, 4 Dec 2026, round 2): three equal circles.
+   Pass and Connect are a soft navy tint; Schedule (bookmark) is the one orange action.
+   Connect only turns orange while a card is dragged towards it */
+:root { --sw-act: 58px; --sw-soft: rgba(14, 26, 62, .06); }
+.sw-actions-3 { grid-template-columns: 1fr 1fr 1fr; align-items: start; column-gap: var(--space-3); }
+.sw-act { display: grid; justify-items: center; row-gap: var(--space-2); }
+.sw-act-l { font-size: var(--type-body); font-weight: var(--weight-medium); color: var(--color-text); text-align: center; white-space: nowrap; }
+.sw-actions-3 .sw-btn { width: var(--sw-act); height: var(--sw-act); border-radius: 50%; border-color: transparent; }
+.sw-actions-3 .sw-btn .icon { width: 24px; height: 24px; stroke-width: 1.75; }
+.sw-actions-3 .sw-pass:not(.lit), .sw-btn.sw-connect:not(.lit) { background: var(--sw-soft); color: var(--color-text); }
+.sw-btn.sw-meet { background: var(--color-action); color: var(--color-on-action); }
 .sw-btn.sw-meet:active { background: var(--color-action-pressed); }
-.sw-btn.sw-meet .icon { width: 22px; height: 22px; }
-.sw-actions-3 .sw-act:first-child .sw-btn, .sw-actions-3 .sw-act:last-child .sw-btn { margin-top: calc(var(--space-3) / 2); }   /* the circles sit on the square's middle line */
 .sw-undo-3 { justify-self: center; align-self: center; margin-top: var(--space-1); }
 .sw-hint { display: flex; align-items: center; justify-content: space-between; font-size: var(--type-caption); color: var(--color-text-3); }
 .sw-hint > span { display: inline-flex; align-items: center; gap: 2px; }

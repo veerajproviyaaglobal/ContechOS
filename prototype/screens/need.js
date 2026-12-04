@@ -318,7 +318,7 @@
         '<div class="sw-stack">' + cards + '</div>' +
         '<div class="sw-actions sw-actions-3">' +
           '<span class="sw-act"><button class="sw-btn sw-pass" type="button" data-sw="pass" aria-label="Pass">' + icon('x') + '</button><span class="sw-act-l" aria-hidden="true">Pass</span></span>' +
-          '<span class="sw-act"><button class="sw-btn sw-meet" type="button" data-sw="meet" aria-label="Schedule a meeting">' + icon('calendar') + '</button><span class="sw-act-l" aria-hidden="true">Schedule a meeting</span></span>' +
+          '<span class="sw-act"><button class="sw-btn sw-meet" type="button" data-sw="meet" aria-label="Schedule a meeting">' + icon('bookmark') + '</button><span class="sw-act-l" aria-hidden="true">Schedule a meeting</span></span>' +
           '<span class="sw-act"><button class="sw-btn sw-ask sw-connect" type="button" data-sw="ask" aria-label="Connect">' + icon('check') + '</button><span class="sw-act-l" aria-hidden="true">Connect</span></span>' +
         '</div>' +
         (undo ? '<button class="sw-undo sw-undo-3" type="button" data-sw-undo>' + icon('back') + 'Undo</button>' : '');
