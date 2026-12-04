@@ -228,3 +228,19 @@
 | Home · First-use dashboard | `410:6634` | Screen |
 | Home · Global search | `410:6682` | Screen |
 | Home · Notifications | `410:6768` | Screen |
+
+## Prototype: what Events covers now (4 Dec 2026)
+
+The Figma Events section is thin (see the table above). The prototype now fills it, from Veeraj's reference (decision in [06](06-decisions.md), 4 Dec 2026):
+
+| Screen | What it is |
+|---|---|
+| `create-event` | Create → An event: five short questions, the card builds as you answer |
+| `events` | The list by status: Booked · Upcoming · Hosting · Past, search and filter on Upcoming, the live card with Event mode |
+| `event-moment` | One event at its moment: live (agenda, people here, met), coming soon, or the recap |
+| `event-page` | An event to book (or your own, in host view): facts, organiser, who is going, venue |
+| `event-book`, `event-details`, `event-review`, `event-booked` | Booking in three steps, then "You're in." |
+| `event-ticket` | The e-ticket with QR, saved for offline |
+| `organiser`, `event-map` | The organiser and their events; the venue on a drawn map with directions |
+| `event-mode`, `event-meet`, `event-chat` | Event mode: every guest with Meet / Invite / Connect, asking one to meet today, the event's group chat |
+
