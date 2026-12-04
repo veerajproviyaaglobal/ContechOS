@@ -171,7 +171,7 @@
 
   /* ---------- discover: For you, the swipe stack (its home: the MATCH step of the loop. Veeraj, 4 Dec 2026) ----------
      Search sits one tap away on the left of the chips, so the stack keeps the height a card needs. */
-  var FY = [['foryou', 'For you'], ['companies', 'Companies'], ['experts', 'Experts'], ['research', 'Research']];
+  var FY = [['foryou', 'For you'], ['companies', 'Companies'], ['experts', 'Experts'], ['industry', 'Industry'], ['research', 'Research']];
 
   Proto.screen('discover', {
     tab: 'discover',

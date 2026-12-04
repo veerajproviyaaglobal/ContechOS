@@ -247,7 +247,7 @@
   var DECKS = {
     need: ['carla', 'terra'],                       /* new fits for Smarter railway monitoring */
     foryou: ['carla', 'terra', 'lab', 'rosa'],      /* your needs first, then what you offer, then the event door */
-    companies: ['terra'], experts: ['carla', 'rosa'], research: ['lab'],
+    companies: ['terra'], experts: ['carla', 'rosa'], industry: ['norte', 'sondeos'], research: ['lab'],
     event: ['rosa', 'norte'],                       /* at the live event, not met yet: ask to meet in the hall */
     bajio: ['terra', 'lab'],                        /* registered for Infra Week Bajío: who to meet there */
     forum: ['sondeos']                              /* after the Rail Infrastructure Forum: the fit you did not meet */
@@ -257,6 +257,7 @@
   var MEET_THERE = { ask: 'Ask to meet there', flag: 'Meet there', sent: ' sees you are both going to Infra Week Bajío.' };
   var INTRO = { ask: 'Ask for an introduction', flag: 'Ask for intro', sent: ' sees your name, your company and this need.' };
   var DECK_VERB = { event: MEET_HERE, bajio: MEET_THERE };
+  var DISCOVER_DECKS = ['foryou', 'companies', 'experts', 'industry', 'research'];
   var DECK_WHY = {
     event: { rosa: 'Here today · session 3', norte: 'Here today · stand 14' },
     bajio: { terra: 'Going to Infra Week Bajío', lab: 'Going to Infra Week Bajío' }
@@ -310,6 +311,18 @@
     var last = swiped()[swiped().length - 1];
     var cards = left.map(function (k, n) { return swCard(k, n === 0 ? 'top' : n === 1 ? 'next' : 'later', deck); }).reverse().join('');
     var undo = last && DECKS[deck].indexOf(last.key) > -1;
+    /* Discover's decks: Pass · Schedule a meeting · Connect, labelled, as in Veeraj's reference (4 Dec 2026).
+       Schedule is the screen's one orange action; Connect stays white. The other decks keep the two-button row. */
+    if (DISCOVER_DECKS.indexOf(deck) > -1) {
+      return '' +
+        '<div class="sw-stack">' + cards + '</div>' +
+        '<div class="sw-actions sw-actions-3">' +
+          '<span class="sw-act"><button class="sw-btn sw-pass" type="button" data-sw="pass" aria-label="Pass">' + icon('x') + '</button><span class="sw-act-l" aria-hidden="true">Pass</span></span>' +
+          '<span class="sw-act"><button class="sw-btn sw-meet" type="button" data-sw="meet" aria-label="Schedule a meeting">' + icon('calendar') + '</button><span class="sw-act-l" aria-hidden="true">Schedule a meeting</span></span>' +
+          '<span class="sw-act"><button class="sw-btn sw-ask sw-connect" type="button" data-sw="ask" aria-label="Connect">' + icon('check') + '</button><span class="sw-act-l" aria-hidden="true">Connect</span></span>' +
+        '</div>' +
+        (undo ? '<button class="sw-undo sw-undo-3" type="button" data-sw-undo>' + icon('back') + 'Undo</button>' : '');
+    }
     return '' +
       '<div class="sw-stack">' + cards + '</div>' +
       '<div class="sw-actions">' +
@@ -340,7 +353,7 @@
       pass.classList.toggle('lit', v < -24); ask.classList.toggle('lit', v > 24);
       card.classList.toggle('lean-ask', v > 24); card.classList.toggle('lean-pass', v < -24);
     }
-    function decide(isAsk) {
+    function decide(isAsk, meet) {
       if (busy || !card) return; busy = true;
       var k = card.getAttribute('data-key'), f = FITS[k], verb = DECK_VERB[deck()] || INTRO;
       lean(isAsk ? 99 : -99);
@@ -350,7 +363,8 @@
       var next = live.querySelector('.sw-card.next');
       if (next) next.classList.add('rise-up');
       swiped().push({ key: k, ask: isAsk });
-      Proto.toast(isAsk ? (verb === INTRO ? 'Introduction asked. ' : 'Request sent. ') + f.contact.first + verb.sent : 'Passed. You will see fewer fits like ' + f.name + '.');
+      Proto.toast(meet ? 'Meeting requested. ' + f.contact.first + ' gets your times and picks one.'
+        : isAsk ? (verb === INTRO ? 'Introduction asked. ' : 'Request sent. ') + f.contact.first + verb.sent : 'Passed. You will see fewer fits like ' + f.name + '.');
       setTimeout(function () { paint(true); }, 330);
     }
     function down(e) {
@@ -379,7 +393,7 @@
       }
       if (e.target.closest('[data-sw-undo]')) { swiped().pop(); paint(); return; }
       var b = e.target.closest('[data-sw]');
-      if (b) { decide(b.getAttribute('data-sw') === 'ask'); return; }
+      if (b) { var what = b.getAttribute('data-sw'); decide(what !== 'pass', what === 'meet'); return; }
       var row = e.target.closest('.sw-done [data-fit]');
       if (row) { Proto.state.fit = row.getAttribute('data-fit'); Proto.go('fit'); }
     });
