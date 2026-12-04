@@ -19,6 +19,7 @@
     ['home', 'Navigation', 'Home', '<path d="M4 10.2v8.3A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-8.3a2 2 0 0 0-.75-1.56l-6-4.8a2 2 0 0 0-2.5 0l-6 4.8A2 2 0 0 0 4 10.2z"/><path d="M10 21v-4a2 2 0 0 1 4 0v4"/>'],
     ['compass', 'Navigation', 'Discover', '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>'],
     ['plus', 'Navigation', 'Create, add', '<path d="M12 5v14"/><path d="M5 12h14"/>'],
+    ['minus', 'Actions', 'One less', '<path d="M5 12h14"/>'],
     ['calendar', 'Navigation', 'Events, dates', CAL.replace('<path d="M3.5 10h17"/>', '<path d="M3.5 10h17"/><path d="M8 14.5h.01"/><path d="M12 14.5h.01"/><path d="M16 14.5h.01"/>')],
     ['shield', 'Navigation', 'REX, field proof', '<path d="M12 3.5 19 6.3v5.2c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6.3z"/><path d="m9 12 2.2 2.2 3.8-3.9"/>'],
     ['search', 'Navigation', 'Search', '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'],

@@ -347,7 +347,7 @@
         var id = o.getAttribute('data-open'), e = Proto.evFind(id), s = statusOf(e);
         if (EVENTS[id]) { Proto.state.evSel = id; Proto.go('event-moment'); }
         else if (s === 'cancelled') Proto.go('event-state-cancelled');
-        else { Proto.state.evOpen = id; Proto.go('event'); }
+        else { Proto.state.evOpen = id; Proto.go('event-page'); }
       });
       return function () { if (sheet) sheet.remove(); };
     }
@@ -380,6 +380,233 @@
   });
   Proto.screen('event-recap', { tab: 'events', render: function () { Proto.state.evSel = 'forum'; return Proto.screens['event-moment'].render(); }, mount: function (r) { return Proto.screens['event-moment'].mount(r); } });
   Proto.screen('event-soon', { tab: 'events', render: function () { Proto.state.evSel = 'bajio'; return Proto.screens['event-moment'].render(); }, mount: function (r) { return Proto.screens['event-moment'].mount(r); } });
+  /* ---------- booking: an event you can join, or one you host (Veeraj, 4 Dec 2026) ----------
+     event-page → event-book (places) → event-details (you) → event-review → event-booked → event-ticket.
+     No payment in the prototype: free events say Free, the others say the organiser invoices you. */
+  var GOING = ['woman-red', 'rail-man', 'woman-white', 'surveyor', 'woman-plan'];
+  function openEv() { return Proto.evFind(Proto.state.evOpen) || Proto.evFind('lima'); }
+  function seats() { return Proto.state.evSeats || 1; }
+  function mini(e) {
+    return '<div class="el-card el-mini"><span class="el-photo">' + img(e.photo, e.alt) + '</span>' +
+      '<span class="el-text"><span class="label">' + e.when + ' · ' + e.type + '</span><span class="el-name">' + e.name + '</span>' +
+      '<span class="cap el-where">' + icon('pin') + e.place + '</span></span><span></span></div>';
+  }
+  function steps(n) {
+    return '<p class="label el-step">Step ' + n + ' of 3</p><span class="el-steps" aria-hidden="true">' +
+      [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 'on' : '') + '"></i>'; }).join('') + '</span>';
+  }
+
+  Proto.screen('event-page', {
+    tab: 'events',
+    render: function () {
+      var e = openEv(), s = statusOf(e), host = s === 'hosting', n = booked()[e.id];
+      var faces = host ? '' : '<div class="el-going"><span class="et-faces">' + GOING.slice(0, 4).map(function (p) { return face(p, ''); }).join('') + '</span>' +
+        '<span class="et-what"><span class="et-title">' + e.going + ' going</span><span class="cap">' + (e.places - e.going) + ' places left · 3 fit your needs</span></span></div>';
+      var action = host
+        ? '<dl class="er-facts er-facts-3"><div><dt class="label">Booked</dt><dd class="data">0 of ' + e.places + '</dd></div><div><dt class="label">Invited</dt><dd class="data">24</dd></div><div><dt class="label">Fit it</dt><dd class="data">9</dd></div></dl>' +
+          '<div class="er-actions"><button class="btn btn-secondary" type="button" data-toast="Editing comes in the real app.">Edit event</button>' +
+          '<button class="btn btn-primary" type="button" data-toast="Invites sent to the 9 people it fits.">' + icon('users') + 'Invite people</button></div>'
+        : n
+          ? '<p class="el-booked">' + icon('check') + '<span>You are booked · ' + n + (n > 1 ? ' places' : ' place') + '</span></p>' +
+            '<div class="er-actions"><button class="btn btn-primary" type="button" data-go="event-ticket">' + icon('qr') + 'View your ticket</button></div>'
+          : '<div class="er-actions"><button class="btn btn-primary" type="button" data-go="event-book">Book a place' + icon('arrow') + '</button></div>';
+      return page('ev-detail el-detail',
+        Proto.header({ back: true, title: host ? 'Your event' : 'Event' }) +
+        '<figure class="er-bleed">' + img(e.photo, e.alt) + '</figure>' +
+        '<p class="label er-eyebrow">' + (host ? 'Hosting · live' : e.type + ' · ' + e.price) + '</p>' +
+        '<h2 class="er-title">' + e.name + '</h2>' +
+        '<dl class="er-facts">' +
+          '<div><dt class="label">Date</dt><dd class="data">' + e.dates + '</dd></div>' +
+          '<div><dt class="label">Hours</dt><dd class="data">' + e.hours + '</dd></div>' +
+          '<div class="wide"><dt class="label">Place</dt><dd class="data er-ico">' + icon('pin') + e.place + '</dd></div>' +
+        '</dl>' +
+        (host ? '' : '<button class="el-org" type="button" data-go="organiser"><span class="avatar el-org-mark">' + e.organiser.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('') + '</span>' +
+          '<span class="et-what"><span class="label">Organiser</span><span class="et-title">' + e.organiser + '</span></span>' + icon('chevron') + '</button>') +
+        action +
+        sub('About') + '<p class="er-text">' + e.about + '</p>' +
+        (faces ? sub('Who is going') + faces : '') +
+        sub('Venue') +
+        '<button class="el-maptile" type="button" data-go="event-map" aria-label="Open the map">' + mapSvg(false) +
+          '<span class="el-maptile-l">' + icon('pin') + e.place + '</span></button>'
+      );
+    },
+    mount: function (root) {
+      root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-toast]'); if (t) Proto.toast(t.getAttribute('data-toast')); });
+    }
+  });
+
+  Proto.screen('event-book', {
+    tab: null,
+    render: function () {
+      var e = openEv();
+      return page('el-flow', Proto.header({ back: true, title: 'Book a place' }) + steps(1) + mini(e) +
+        '<p class="label el-q">How many places?</p>' +
+        '<div class="el-count"><button class="el-pm" type="button" data-n="-1" aria-label="One less">' + icon('minus') + '</button>' +
+          '<span class="disp el-num" aria-live="polite">' + seats() + '</span>' +
+          '<button class="el-pm" type="button" data-n="1" aria-label="One more">' + icon('plus') + '</button></div>' +
+        '<p class="cap el-note">Up to 4 per booking, for you and your team. ' + (e.price === 'Free' ? 'Free.' : 'The organiser invoices your company.') + '</p>' +
+        '<div class="el-end"><button class="btn btn-primary" type="button" data-go="event-details">Continue' + icon('arrow') + '</button></div>');
+    },
+    mount: function (root) {
+      Proto.state.evSeats = seats();
+      root.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-n]');
+        if (!b) return;
+        Proto.state.evSeats = Math.max(1, Math.min(4, seats() + +b.getAttribute('data-n')));
+        root.querySelector('.el-num').textContent = seats();
+        root.querySelector('[data-n="-1"]').disabled = seats() === 1;
+        root.querySelector('[data-n="1"]').disabled = seats() === 4;
+      });
+      root.querySelector('[data-n="-1"]').disabled = seats() === 1;
+    }
+  });
+
+  var ME = { name: 'John Carter', role: 'Project director', company: 'MetroBuild', email: 'john.carter@metrobuild.example' };
+  Proto.screen('event-details', {
+    tab: null,
+    render: function () {
+      var me = Proto.state.evMe || ME;
+      function field(k, label, type) {
+        return '<div class="field el-f"><label for="el-' + k + '">' + label + '</label><input id="el-' + k + '" type="' + (type || 'text') + '" value="' + me[k] + '" data-k="' + k + '"></div>';
+      }
+      return page('el-flow', Proto.header({ back: true, title: 'Your details' }) + steps(2) +
+        '<p class="cap el-note">From your profile. The organiser sees these on the guest list.</p>' +
+        field('name', 'Full name') + field('role', 'Role') + field('company', 'Company') + field('email', 'Work email', 'email') +
+        '<label class="el-tick"><input type="checkbox" data-terms><span>I agree to the event terms and to share these details with the organiser.</span></label>' +
+        '<div class="el-end"><button class="btn btn-primary" type="button" data-next disabled>Continue' + icon('arrow') + '</button></div>');
+    },
+    mount: function (root) {
+      var next = root.querySelector('[data-next]'), tick = root.querySelector('[data-terms]');
+      function ok() { var full = [].every.call(root.querySelectorAll('[data-k]'), function (i) { return i.value.trim(); }); next.disabled = !(tick.checked && full); }
+      root.addEventListener('input', ok); tick.addEventListener('change', ok);
+      next.addEventListener('click', function () {
+        var me = {}; root.querySelectorAll('[data-k]').forEach(function (i) { me[i.getAttribute('data-k')] = i.value.trim(); });
+        Proto.state.evMe = me; Proto.go('event-review');
+      });
+    }
+  });
+
+  Proto.screen('event-review', {
+    tab: null,
+    render: function () {
+      var e = openEv(), me = Proto.state.evMe || ME, n = seats();
+      function row(l, v) { return '<div><dt class="label">' + l + '</dt><dd class="data">' + v + '</dd></div>'; }
+      return page('el-flow', Proto.header({ back: true, title: 'Check and book' }) + steps(3) + mini(e) +
+        '<dl class="er-facts">' + row('Date', e.dates) + row('Hours', e.hours) +
+          '<div class="wide"><dt class="label">Place</dt><dd class="data">' + e.place + '</dd></div>' +
+          row('Places', n) + row('Price', e.price === 'Free' ? 'Free' : 'Invoiced') +
+          '<div class="wide"><dt class="label">Guest</dt><dd class="data">' + me.name + ' · ' + me.role + ', ' + me.company + '</dd></div></dl>' +
+        '<p class="cap el-note">' + (e.price === 'Free' ? 'Nothing to pay. ' : e.organiser + ' sends the invoice to ' + me.company + '. ') + 'You can cancel up to 48 hours before.</p>' +
+        '<div class="el-end"><button class="btn btn-primary" type="button" data-confirm>Confirm booking' + icon('arrow') + '</button></div>');
+    },
+    mount: function (root) {
+      root.querySelector('[data-confirm]').addEventListener('click', function () { Proto.evBook(openEv().id, seats()); Proto.go('event-booked'); });
+    }
+  });
+
+  Proto.screen('event-booked', {
+    tab: null,
+    render: function () {
+      var e = openEv(), n = booked()[e.id] || 1;
+      return page('et-state', Proto.header({ back: false, title: '' }) +
+        '<div class="et-state-box er-in"><span class="et-state-ic el-ok">' + icon('check') + '</span>' +
+          '<h1 class="disp el-done-h">You\u2019re in.</h1>' +
+          '<p class="er-text">' + n + (n > 1 ? ' places' : ' place') + ' at ' + e.name + ', ' + e.dates + '. Your ticket is saved for offline, and the 3 people there who fit your needs will see you are going.</p></div>' +
+        '<div class="er-actions et-state-do"><button class="btn btn-secondary" type="button" data-done>Back to events</button>' +
+          '<button class="btn btn-primary" type="button" data-go="event-ticket">' + icon('qr') + 'View your ticket</button></div>');
+    },
+    mount: function (root) {
+      root.querySelector('[data-done]').addEventListener('click', function () { Proto.state.evTab = 'booked'; Proto.go('events'); });
+    }
+  });
+
+  /* the e-ticket for a booked event: the pass, with a torn-off line between the event and the code */
+  Proto.screen('event-ticket', {
+    tab: null,
+    render: function () {
+      var e = openEv(), me = Proto.state.evMe || ME, n = booked()[e.id] || 1;
+      return page('ev-ticket-page', Proto.header({ back: true, title: 'E-ticket' }) + ticket(e, me, n,
+          '<p class="cap ev-hint">Show this at the door on ' + e.dates.split(' to ')[0] + '. Staff scan it and you are in.</p>' +
+          '<button class="btn btn-primary" type="button" data-toast="Saved to your phone\u2019s wallet.">' + icon('er-upload') + 'Add to wallet</button>'));
+    },
+    mount: function (root) { root.addEventListener('click', function (ev) { var t = ev.target.closest('[data-toast]'); if (t) Proto.toast(t.getAttribute('data-toast')); }); }
+  });
+  function ticket(e, me, n, action) {
+    function row(l, v, wide) { return '<div' + (wide ? ' class="wide"' : '') + '><dt class="label">' + l + '</dt><dd class="data">' + v + '</dd></div>'; }
+    return '<article class="card ev-ticket el-ticket">' +
+        '<header class="ev-ticket-head"><p class="label">E-ticket · ' + n + (n > 1 ? ' places' : ' place') + '</p><h2 class="er-title">' + e.name + '</h2></header>' +
+        '<dl class="er-facts el-tfacts">' + row('Date', e.dates) + row('Hours', e.hours) + row('Place', e.place, true) + row('Organiser', e.organiser, true) + '</dl>' +
+        '<div class="el-tear" aria-hidden="true"></div>' +
+        '<div class="ev-qr-box">' + qr() + '</div>' +
+        '<footer class="ev-ticket-foot"><p class="et-attendee">' + me.name + '</p><p class="cap">' + me.role + ' · ' + me.company + '</p>' +
+          '<p class="cap et-off">' + icon('check') + 'Saved for offline. Works without signal.</p></footer>' +
+      '</article><div class="ev-checkin-action">' + action + '</div>';
+  }
+
+  /* ---------- the organiser: who runs it, what else they run. No followers (brand voice) ---------- */
+  Proto.screen('organiser', {
+    tab: 'events',
+    render: function () {
+      var e = openEv(), theirs = all().filter(function (x) { return x.organiser === e.organiser; });
+      var others = all().filter(function (x) { return statusOf(x) === 'upcoming' && x.organiser !== e.organiser; }).slice(0, 2);
+      var list = theirs.concat(others);
+      return page('el-org-page', Proto.header({ back: true, title: 'Organiser' }) +
+        '<div class="el-org-top"><span class="avatar el-org-mark el-org-big">' + e.organiser.split(' ').map(function (w) { return w[0]; }).slice(0, 2).join('') + '</span>' +
+          '<h2 class="er-title">' + e.organiser + '</h2><p class="cap">Runs events for the people who build and monitor infrastructure in ' + e.country + '.</p></div>' +
+        '<dl class="er-facts er-facts-3"><div><dt class="label">Events run</dt><dd class="data">' + (8 + e.name.length % 9) + '</dd></div>' +
+          '<div><dt class="label">Members met</dt><dd class="data">' + (120 + e.name.length * 7) + '</dd></div><div><dt class="label">Since</dt><dd class="data">2019</dd></div></dl>' +
+        '<div class="er-actions"><button class="btn btn-secondary" type="button" data-toast="Message sent. It lands in your messages.">Message</button>' +
+          '<button class="btn btn-primary" type="button" data-toast="Meeting request sent to ' + e.organiser + '. They pick a time.">' + icon('bookmark') + 'Ask for a meeting</button></div>' +
+        '<div class="chips el-orgtabs" role="group"><button class="chip" type="button" data-otab="events" aria-pressed="true">Events</button><button class="chip" type="button" data-otab="about" aria-pressed="false">About</button></div>' +
+        '<div class="el-list" data-opane="events">' + list.map(card).join('') + '</div>' +
+        '<div data-opane="about" hidden><p class="er-text">' + e.organiser + ' brings contractors, owners and technology companies into one room, on site when it can. ' +
+          'Every event on ConTech OS shows who is going before you book, so you can plan who to meet.</p></div>');
+    },
+    mount: function (root) {
+      root.addEventListener('click', function (ev) {
+        var t = ev.target.closest('[data-toast]'); if (t) { Proto.toast(t.getAttribute('data-toast')); return; }
+        var o = ev.target.closest('[data-otab]');
+        if (o) { root.querySelectorAll('[data-opane]').forEach(function (p) { p.hidden = p.getAttribute('data-opane') !== o.getAttribute('data-otab'); }); return; }
+        var c = ev.target.closest('[data-open]');
+        if (c) { var id = c.getAttribute('data-open'); if (EVENTS[id]) { Proto.state.evSel = id; Proto.go('event-moment'); } else if (Proto.evStatus(id) === 'cancelled') Proto.go('event-state-cancelled'); else { Proto.state.evOpen = id; Proto.go('event-page'); } }
+      });
+    }
+  });
+
+  /* ---------- the map: a drawn street plan (no real maps in the prototype), the venue, you, and the way there ---------- */
+  function mapSvg(route) {
+    return '<svg class="el-map" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect width="360" height="240" fill="#EDE9E0"/>' +
+      '<g fill="#E3DED2">' + [[14,12,70,48],[96,12,90,48],[212,12,60,48],[290,12,60,48],[14,86,70,62],[96,86,54,62],[176,86,96,62],[290,86,60,62],[14,174,110,54],[150,174,60,54],[236,174,114,54]].map(function (r) {
+        return '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" rx="4"/>'; }).join('') + '</g>' +
+      '<rect x="176" y="86" width="96" height="62" rx="4" fill="#D9E4D3"/>' +
+      '<g stroke="#FFFFFF" stroke-width="10" fill="none"><path d="M0 70h360M0 160h360M88 0v240M196 0v240M282 0v240"/></g>' +
+      '<path d="M0 230 360 196" stroke="#FFFFFF" stroke-width="14" fill="none"/>' +
+      (route ? '<path class="el-route" d="M60 214 L88 214 L88 160 L196 160 L196 70 L238 70" pathLength="1"/>' : '') +
+      '<circle cx="60" cy="214" r="7" fill="#1F5FA8" stroke="#fff" stroke-width="3"/>' +
+      '<g transform="translate(238 70)"><path d="M0 0c-9-11-14-18-14-25a14 14 0 0 1 28 0c0 7-5 14-14 25z" fill="#0E1A3E"/><circle cy="-25" r="5" fill="#F6F3EC"/></g>' +
+      '</svg>';
+  }
+  Proto.screen('event-map', {
+    tab: null,
+    render: function () {
+      var e = openEv();
+      return page('el-mappage', Proto.header({ back: true, title: 'Venue' }) +
+        '<div class="el-bigmap">' + mapSvg(false) + '</div>' +
+        '<div class="el-addr"><span class="el-addr-ic">' + icon('pin') + '</span><span class="et-what"><span class="et-title">' + e.place + '</span>' +
+          '<span class="cap" aria-live="polite" data-eta>' + e.dates + ' · ' + e.hours + '</span></span></div>' +
+        '<div class="el-end"><button class="btn btn-primary" type="button" data-route>' + icon('compass') + 'Get directions</button></div>');
+    },
+    mount: function (root) {
+      root.querySelector('[data-route]').addEventListener('click', function (ev) {
+        root.querySelector('.el-bigmap').innerHTML = mapSvg(true);
+        root.querySelector('[data-eta]').textContent = '18 min by car · 6.4 km from you';
+        ev.currentTarget.outerHTML = '<button class="btn btn-secondary" type="button" data-toast="Opens in your maps app in the real product.">Open in maps</button>';
+        root.querySelector('[data-toast]').addEventListener('click', function () { Proto.toast('Opens in your maps app in the real product.'); });
+      });
+    }
+  });
+
   /* each Figma state has its own address too, so the jump list can open it */
   ['checkin', 'full', 'cancelled', 'slots'].forEach(function (k) {
     Proto.screen('event-state-' + k, { tab: null, render: function () { Proto.state.evState = k; return Proto.screens['event-state'].render(); }, mount: function (r) { return Proto.screens['event-state'].mount(r); } });
