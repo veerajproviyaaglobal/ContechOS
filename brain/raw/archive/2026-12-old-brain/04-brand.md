@@ -1,12 +1,8 @@
 # 4. Brand guide
 
-> **Heading font changed on 3 Dec 2026 (Veeraj):** headings are now **Roboto Flex bold, condensed to width 85** (a Helvetica-style condensed sans), replacing Big Shoulders Display, which a review called "too straight". Body text stays Instrument Sans. Display sizes are smaller because the letters are wider: 72 / 56 / 34 / 24 px. Font file: `prototype/assets/fonts/roboto-flex-display-latin.woff2`. See `06-decisions.md` Part A.
->
-> **Changed after the founders' meeting (2 Dec 2026), both locked by Veeraj:** (1) the dark blue is bluer and black is gone: text and dark ground `#0E1A3E` (was `#060A12`), dark blocks and focus `#13224F` (was `#121B2B`). (2) The typefaces: **Big Shoulders Display 800 + Instrument Sans** (was Six Caps + Hanken Grotesk; "the text style doesn't really go well"). The new display font is about twice as wide, so the big sizes are about half of before. Font files: `prototype/assets/fonts/`. See `06-decisions.md` Part A.
+> **Glass design language, locked by Veeraj on 13 Dec 2026** (picked from three directions on 12 Dec, approved after the full prototype). It replaces the earlier type, shape and surface rules. Navy, orange, bone and the mark's geometry are unchanged. Reference build: `prototype-3/` (tokens in `css/brand.css`, material in `css/glass.css`); one-page view: `design/brand-one-pager/`. Older history: [04a-brand-history.md](04a-brand-history.md).
 
-**Status:** locked by Veeraj on 2 Dec 2026 for **phase one** ("this seems good to me… you can do the prototype"). Light mode. Built on the founders' brand base ([09](09-founders-brand-base.md)) and Veeraj's vision ([10](10-veeraj-vision.md)). How it got here: [04a-brand-history.md](04a-brand-history.md).
-
-**Still open, to ask Vaishnavi:** the wordmark spelling and a vector file (LG1 in [06-decisions.md](06-decisions.md)). "Final finalities" come after the founders' meeting (his words).
+**Still open, to ask Vaishnavi:** the wordmark spelling and a vector file (LG1 in [06-decisions.md](06-decisions.md)).
 
 ## The brand in one look
 
@@ -14,10 +10,10 @@
 |---|---|
 | **Idea** | Structure creates connection. Connection creates growth |
 | **Mark** | Four golden spirals joined in one disc: connection |
-| **Feel** | Brutalism with minimalism. Construction and social, tied together. Clean, spacious, calm, with one loud move per screen |
+| **Feel** | Apple-clean glass: clear, calm, seamless. Big bold icons, one loud move per screen |
 | **Ground** | Light: warm bone. One accent: orange, for action only |
-| **Type** | Huge tall capitals against small calm text |
-| **Shape** | Edged, with a little roundedness |
+| **Type** | One family, Geist: big tight headings, calm text, sentence case |
+| **Shape** | Soft nested corners: 13, 21, 34 |
 
 ## The mark
 
@@ -59,47 +55,44 @@
 
 ## Type
 
-| Role | Face | Size | Notes |
+| Role | Face | Size in the app | Notes |
 |---|---|---|---|
-| Display XL | Roboto Flex 700, width 85 | 72 px | Logo and poster moments |
-| Display | Roboto Flex 700, width 85 | 56 px | The one huge line of a screen |
-| Headline L | Roboto Flex 700, width 85 | 34 px | A two-line huge line |
-| Headline | Roboto Flex 700, width 85 | 24 px | The smallest display size |
-| Title | Instrument Sans 500/600 | 21 px | |
-| Data, lead | Instrument Sans | 16 px | |
-| Button | Instrument Sans 600 | 15 px | |
-| Body | Instrument Sans 400 | 13 px | |
-| Caption | Instrument Sans | 12 px | |
-| Label | Instrument Sans, capitals, spaced 0.13em | 11 px | Section labels and numbers |
+| Large title | Geist 600/650 | 30 to 40 px | One per screen, sentence case, tight (-0.035em) |
+| Title, heading | Geist 600 | 20 to 22 px | -0.02em |
+| Lead | Geist 400 | 16 to 17 px | |
+| Body | Geist 400 | 15 px | |
+| Caption | Geist 400/500 | 13 px | Nothing under 11.5 px |
+| Wordmark only | Roboto Flex 700, width 85 | | Capitals. Used nowhere else |
 
-- **Roboto Flex (headings):** weight 700, width 85 (condensed), capitals only, 24 px and up only, line height 0.9, letter spacing -0.015em. Optical size follows the font size on its own. Chosen to match Veeraj's reference: a condensed bold sans with oval O and C, flat cut ends and tight spacing.
-- **Instrument Sans:** everything at 21 px and below. Weights 400, 500, 600.
-- Both are open licence (SIL OFL). Icons: Lucide (ISC), stroke **2.25** (1.6 was too thin, Veeraj, 4 Dec 2026); nav icons 2.5, solid when active.
-- **One huge line per top-level screen.** Sub-screens use a normal title.
-- Sentence case everywhere except Roboto Flex headings and labels. No emoji.
+- Both fonts are open licence (SIL OFL). No uppercase labels, no wide letter spacing, no emoji.
+- **Icons:** the ConTech OS icon pack (`js/icons.js`), 24 grid, round ends. **Thick: line 2.4**; header icons 25 px in 46 px glass squares.
+
+## Material: glass
+
+- **Ground:** warm bone with two soft faded lights, cool `#7C8FE0` top right and warm `#FF8A5C` bottom left (about 30%). Never cover a screen with flat white or flat bone.
+- **Glass, the Apple way:** very little white (22 to 52%), 24 px blur, saturation 1.8, a bright top edge, one soft shadow from above. No hard outlines. Text over a photo sits on thicker glass (52 to 72%).
+- Never glass on glass on glass: inside a card use space and hairlines.
 
 ## Shape and space
 
-- **Corners:** controls (buttons, fields, chips, nav tiles) **8 px**; cards, photos, the need field, the nav bar **13 px**. Avatars are circles. **Square:** hairlines, data rows, the huge type, section bands, logo tiles.
+- **Corners:** controls 13, cards 21, sheets 34; inner corner = outer corner minus the gap. Avatars are circles.
 - **Spacing steps (Fibonacci):** 3, 5, 8, 13, 21, 34, 55, 89. Screen edge: 21.
-- **Space instead of boxes.** Hairlines and alignment hold things together.
-- **Data as label over value,** in columns.
-- Touch targets 44 px or more.
+- Touch targets 44 px or more. Buttons 52 px tall (44 small).
 
 ## Components
 
 | Component | Rule |
 |---|---|
 | Primary button | Orange fill, dark text, arrow where it moves forward. One per screen |
-| Secondary button | White, strong line border |
+| Secondary button | Clear glass, no border |
 | The need field | The one orange field: the huge question, a white input, a dark "Find capabilities" button |
-| Text field | White, strong line border, label above; error in the error colour with a line of help |
-| Chips | White with border; selected is dark with bone text |
-| Card / list row | White panel, 13 px corners, photo tile, title, one line, chevron |
+| Text field | Soft white fill, hairline inside, label above; error in the error colour with a line of help |
+| Chips and segmented controls | A soft glass track; the chosen one is a raised clear or navy thumb |
+| Card / list row | Glass, 21 px corners, photo tile, title, one line, chevron |
 | Proof seal | The level of a proof (R1, 4 Dec 2026): **Gold** a filled green disc with a tick, **Silver** a green ring with a tick, **Self-declared** a dashed grey ring, **Qualitative** text only; then the level's name. On a proof card the headline number leads, in the display font |
-| Bottom navigation | Floating frosted white bar (13 px corners, hairline border, low soft shadow), 56 px tall, 21 px in from the sides and 21 px above the home bar: Home, Discover, Create, Events, REX in five equal columns. Orange only on the Create tile (8 px corners). The active tab has no block: its icon turns solid navy and lifts, and its name appears under it in label style (Veeraj, 4 Dec 2026) |
-| Header | No mark or wordmark in the app bar. Left: the tap button (NFC or QR), an outlined square with 8 px corners and a phone-with-waves icon. Right: bell and avatar (Veeraj, 4 Dec 2026) |
-| Need card | White card, 13 px corners, hairline: a big photo (144 px tall) inset 5 px inside the card on top and both sides, its 8 px corners running parallel to the card's 13 px ones (13 − 5 = 8), no wash on it; the text sits 13 px in from the sides and bottom, then the need's title and place; the four status steps (confirmed, matching, in progress, resolved) as a segmented bar; the status in label style; then matches, intros, meetings. On Home they sit first, in a swipe row (Veeraj, pick D, 4 Dec 2026) |
+| Bottom navigation | Floating white bar: Home, Discover, Create, Events, REX, names always shown. Create is an orange circle raised in a white bump. The tab you are on: solid navy icon and bold navy name. **No line above the icons** (Veeraj, 13 Dec 2026) |
+| Header | No mark or wordmark in the app bar. Left: the tap button (NFC or QR). Right: bell and avatar. All 46 px glass squares, 16 corners |
+| Need card | Glass, 21 px corners: an inset photo with no wash, title and place, the four status steps, then matches, intros, meetings |
 
 ## Photos
 
@@ -118,15 +111,16 @@ From the founders' base ([09](09-founders-brand-base.md)): calm, plain, confiden
 ## Where it lives
 
 - The approved brand sheet and screens (with the working values): design job `2026-12-02-contechos-brand`, file `a.html`, on Veeraj's Mac.
-- The prototype for the founders: `prototype/` in this project. Its `css/brand.css` carries these tokens.
+- The current prototype: `prototype-3/`. `prototype/` and `prototype-2/` are earlier looks.
+- The pitch deck in this language: `design/pitch-deck/`.
 - The one-page brand board: `design/brand-board/`.
-- Pictures of the locked identity, one sheet per part (logo, mark, type, system, sign-in, home, need, match): `design/brand-spec/`.
+- `design/brand-board/` and `design/brand-spec/` show the earlier look.
 
 ## Differences from the founders' written direction (show them early)
 
 | Founders wrote | This guide | Why |
 |---|---|---|
-| Plus Jakarta Sans | Roboto Flex (headings) + Instrument Sans | Veeraj's vision: tall condensed capitals. First built with Six Caps + Hanken Grotesk, then Big Shoulders Display after the founders' meeting; Roboto Flex since 3 Dec 2026 |
+| Plus Jakarta Sans | Geist | Part of the Glass language (13 Dec 2026) |
 | Orange `#F97316` with white text | Orange `#FF5A1F` with dark text | Matches the orange in their own pictures; white on orange fails contrast |
 | Cool white ground `#F8FAFC` | Warm bone `#F6F3EC` | Matches the Figma ground and their logo sheet |
-| Pills and round cards | Edged with a little roundedness (8 and 13) | Veeraj's vision, softened on the founder's ask |
+| Pills and round cards | Soft corners, 13 to 34, no pills | Glass language (13 Dec 2026) |

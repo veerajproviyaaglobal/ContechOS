@@ -1,0 +1,169 @@
+# schema/migration-map.yaml: how the old ContechOS brain became this brain (plan 16.0, 16.2). One row per old file.
+# Rebuilt 16 Dec 2026, fresh from the Proviyaa brain template v1.0, "nothing changed in meaning or flow".
+version: 1
+built: 2026-12-16
+source:
+  repo: veerajproviyaaglobal/ContechOS (local ~/claude_projects/ContechOS), folder brain/
+  commit: 92648b1633b07189380664beeef92042169e9bef
+  working_copy: >-
+    Built from the working copy, which on 16 Dec 2026 held uncommitted edits in brain/04-brand.md and
+    brain/06-decisions.md: the Glass design language, locked 13 Dec 2026 (Geist type, very light glass, thick icons;
+    navy, orange, bone and the mark unchanged; current prototype prototype-3/). Both edits are in this brain.
+  also_read:
+    - "branch design/polish-founder-screens (commit 97dcbe0, 4 Dec 2026, not merged into main): 8 decision rows and the Events screen table, folded in (D-CX-054 to D-CX-061, wiki/design/screens.md)"
+    - "Cognee dataset contechos (50 notes, read-only): triage in schema/cognee-notes-triage.md"
+    - "ContechOS CLAUDE.md (working copy): current status (prototype-3, pitch deck) for wiki/development/state.md and wiki/business/overview.md"
+archive: raw/archive/2026-12-old-brain/   # the old numbered files, unchanged (excluded from Cognee by the manifest)
+kept_out_of_repo:
+  - path: ~/claude_projects/ContechOS/brain/source/06-founders-design-direction.md
+    bytes: 4767266
+    why: >-
+      Almost all of it is 11 base64 pictures inline. The brain holds a text-only version
+      (raw/source/06-founders-design-direction.md, 35,634 bytes) whose 11 image references point to the PNG files in
+      raw/source/06-founders-design-direction-pictures/; each embedded picture was decoded and checked equal (SHA-256)
+      to its PNG file before the swap. Nothing else in the text changed.
+choices:
+  old_file_names: >-
+    Old numbered names (04-brand.md, 06-decisions.md, ...) are quoted all through the old text (about 100 lines).
+    They are kept verbatim and made resolvable instead of rewritten: every page lists its old name in frontmatter
+    aliases, and index.md has an "Old file names -> new page" table. They are therefore NOT listed in
+    brain.manifest.yaml old_paths (that check would fail on the quoted history).
+  names_to_roles: >-
+    Roles, not names, where the text is about decision rights: the start page's Owner line (now index.md and
+    wiki/people/team.md), the old log's "Who decides" and "How to read this" lines (now wiki/people/team.md), decision
+    D-CX-007, and 10-veeraj-vision.md's "Where the two differ, Veeraj decides" (now "the lead dev decides").
+    Everywhere else the old records' words are kept, including names in quoted history and in the old log's By column;
+    wiki/people/team.md says who each name is (lead dev, founder). Frontmatter (owner, decider, confirmed_by) uses roles.
+  decisions_numbering: >-
+    D-CX-001 to D-CX-052 are the old log's Part A rows in the same order (the order of the old table, which lists
+    six 2 Dec rows after the 4 Dec rows). D-CX-053 is B3 (marked decided in Part B). D-CX-054 to D-CX-061 come from
+    the polish branch. D-CX-062 records the move to this brain. Old IDs (B1, B2, B3, N1, N3, P1, R1-R6) are in aliases.
+  decided_at: "Only dates were recorded; decided_at uses 00:00 UTC on that date (said in each file's Links)."
+  intent_profile: >-
+    A 4 Dec 2026 "intent profile" decision exists only in Cognee (note 46); the files it names exist nowhere in git.
+    Not made a decision file: it is open question OD-20 for the lead dev to confirm.
+files:
+  - old: 00-START-HERE.md
+    purpose: start page, read order, sources, how to keep the brain true, writing the name
+    new: [index.md, wiki/product/overview.md, wiki/research/sources.md, wiki/glossary.md, decisions/D-CX-009.md]
+    notes: >-
+      "The project in five lines" -> wiki/product/overview.md. Sources table -> wiki/research/sources.md (a "Now at"
+      column added). "How to keep this brain true" -> D-CX-009 (superseded by D-CX-062) and the raw rules in
+      wiki/research/sources.md. "Writing the name" -> wiki/glossary.md. "Doing design work? Read 10, then 9, then 4"
+      -> wiki/design/overview.md. Not found verbatim (17 lines): the "What this is" line (it described the old folder;
+      the facts are in CX-SOURCES), the Owner line (reworded to roles, D-CX-007 / CX-TEAM), the 14 rows of the "Read in
+      this order" table (replaced by index.md's old-file-name table, same descriptions per file), and the
+      knowledge-pack source row (its link now points to raw/source/).
+  - old: 01-concept.md
+    purpose: concept, product
+    new: [wiki/product/overview.md, wiki/product/plan.md]
+    notes: >-
+      "Roadmap shape" moved to wiki/product/plan.md. Not found verbatim (1 line): the brand-story pointer, whose link
+      now points to wiki/design/founders-brand-base.md.
+  - old: 02-product.md
+    purpose: V1 product scope, flows, rules
+    new: [wiki/product/v1-product.md]
+    notes: Verbatim.
+  - old: 03-architecture.md
+    purpose: architecture
+    new: [wiki/development/system.md, wiki/product/plan.md]
+    notes: The 12-week build order moved to wiki/product/plan.md; system.md keeps a pointer section. Otherwise verbatim.
+  - old: 04-brand.md
+    purpose: brand guide (Glass, working copy)
+    new: [wiki/design/brand.md]
+    notes: >-
+      Not found verbatim (3 lines), only because their links were repointed: the opening Glass note (link to
+      brand-history.md), "Still open, to ask Vaishnavi" (LG1 now points to decisions/open.md, OD-9) and the Voice line
+      (link to founders-brand-base.md). Wording unchanged.
+  - old: 04a-brand-history.md
+    purpose: brand history (archived)
+    new: [wiki/design/brand-history.md]
+    notes: status archived. Not found verbatim (2 lines), only because their links were repointed (to brand.md and founders-brand-base.md).
+  - old: 05-screens.md
+    purpose: Figma skeleton, screens
+    new: [wiki/design/screens.md]
+    notes: >-
+      Verbatim, plus the section "Prototype: what Events covers now (4 Dec 2026)" folded in from the polish branch's
+      brain/05-screens.md (commit 97dcbe0), with a provenance note.
+  - old: 06-decisions.md
+    purpose: decision log (locked, open, conflicts)
+    new: ["decisions/D-CX-001.md ... decisions/D-CX-053.md", decisions/D-CX-062.md, decisions/open.md, wiki/people/team.md]
+    notes: >-
+      Each Part A row is its own decision file with the row kept verbatim under "Decision". Superseded chains:
+      D-CX-001 -> D-CX-010; D-CX-013 and D-CX-019 -> D-CX-020; D-CX-017, -021, -024, -051, -053 -> D-CX-052;
+      D-CX-049 -> D-CX-051; D-CX-026 -> D-CX-055; D-CX-030 -> D-CX-031 -> D-CX-032; D-CX-009 -> D-CX-062. R2 (in
+      D-CX-033) was corrected by D-CX-034, which is accepted beside it (the old log kept both). Part B rows -> open.md
+      OD-1 to OD-19 (old IDs kept), with the detail tables verbatim plus a "Now" column; B2 and B3 marked decided.
+      Part C -> open.md, verbatim plus "Now". Not found verbatim (3 lines): "Who decides" and "How to read this"
+      (decision rights, reworded to roles in wiki/people/team.md) and the D-CX-007 row (reworded to roles).
+  - old: 07-history.md
+    purpose: history before 2 Dec 2026, lessons
+    new: [wiki/product/history.md]
+    notes: Verbatim. Kept as a wiki page (not log/) because its lessons table is still a working rule set; brain changes from 16 Dec are in log/.
+  - old: 08-glossary.md
+    purpose: glossary
+    new: [wiki/glossary.md]
+    notes: Verbatim rows with an "Aliases and notes" column added and three terms added (ConTech OS, Glass, Lead dev); "Writing the name" from 00 joined it.
+  - old: 09-founders-brand-base.md
+    purpose: the founders' brand base (368 lines, split past ~300)
+    new: [wiki/design/founders-brand-base.md, wiki/design/founders-brand-visual.md]
+    notes: Split at "## The logo: the Fibonacci symbol". Verbatim.
+  - old: 10-veeraj-vision.md
+    purpose: the lead dev's design vision (product vision for the visual identity)
+    new: [wiki/design/design-vision.md]
+    notes: >-
+      Renamed to "The lead dev's design vision" (CX-DESIGN-VISION). Product content kept verbatim. Not found verbatim
+      (1 line): the "What this is" line, where "Veeraj decides" became "the lead dev decides" (decision rights).
+  - old: 11-ux-plan.md
+    purpose: UX plan for prototype 2
+    new: [wiki/design/ux-plan.md]
+    notes: >-
+      Verbatim. Two lines pointed to design-job folders in the lead's private setup; the paths were replaced by "the lead dev's private design archive" (setup stays private). Was kept as
+      written (pointers only, no content), flagged for the lead to keep or remove. Same in D-CX-051.
+  - old: 12-events-plan.md
+    purpose: Events feature plan
+    new: [wiki/product/events-plan.md]
+    notes: Verbatim.
+  - old: 13-create-plan.md
+    purpose: Create (+) feature plan
+    new: [wiki/product/create-plan.md]
+    notes: Verbatim.
+  - old: 14-rex-plan.md
+    purpose: REX feature plan
+    new: [wiki/product/rex-plan.md]
+    notes: Verbatim.
+  - old: source/00-README.md
+    purpose: raw source (the founders' knowledge pack)
+    new: [raw/source/00-README.md]
+    notes: Byte copy.
+  - old: source/01-product-brief.md
+    purpose: raw source
+    new: [raw/source/01-product-brief.md]
+    notes: Byte copy.
+  - old: source/02-technical-architecture-v0.2.md
+    purpose: raw source
+    new: [raw/source/02-technical-architecture-v0.2.md]
+    notes: Byte copy.
+  - old: source/03-brand-and-design-tokens-v0.1.md
+    purpose: raw source
+    new: [raw/source/03-brand-and-design-tokens-v0.1.md]
+    notes: Byte copy.
+  - old: source/04-CONTECH-OS-full-source-text.pdf
+    purpose: raw source (the founders' 302-page document)
+    new: [raw/source/04-CONTECH-OS-full-source-text.pdf, "raw/founders-full/01-early-working-notes.md ... 19-red-thread-brand-story.md"]
+    notes: >-
+      Byte copy of the PDF, plus a text version: pypdf layout extraction, 302 pages (page 302 blank), split by chapter
+      into 19 files of 4 to 54 KB with [page N] markers; all 11,870 non-empty extracted lines kept. Box-drawing diagrams
+      come out garbled (the PDF's). Part 17 (the early HTML demo, code) is excluded from Cognee by the manifest.
+  - old: source/05-founders-vision-mission-values.pdf
+    purpose: raw source (one-pager)
+    new: [raw/source/05-founders-vision-mission-values.pdf]
+    notes: Byte copy. Its text is also page 62 of the full document (raw/founders-full/05-vision-mission-values.md).
+  - old: source/06-founders-design-direction.md
+    purpose: raw source (the founders' design direction)
+    new: [raw/source/06-founders-design-direction.md]
+    notes: Text-only version; the 4.77 MB original stays out of the repo (see kept_out_of_repo).
+  - old: source/06-founders-design-direction-pictures/
+    purpose: raw source (11 pictures)
+    new: [raw/source/06-founders-design-direction-pictures/]
+    notes: Byte copy, image1.png to image11.png.

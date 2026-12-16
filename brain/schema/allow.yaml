@@ -1,0 +1,5 @@
+# Allow-list for false positives of the PII / secret patterns (plan 14.4). Lead dev only.
+# <file path>: [regex that matches the allowed text]
+"*": []
+# Placeholder address in the founders' landing-page form mock (lines 124, 865, 913), not a real person.
+"raw/source/06-founders-design-direction.md": ["name@company\\.com"]
