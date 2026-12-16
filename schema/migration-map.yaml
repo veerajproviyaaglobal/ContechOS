@@ -118,7 +118,7 @@ files:
     purpose: UX plan for prototype 2
     new: [wiki/design/ux-plan.md]
     notes: >-
-      Verbatim. Two lines point to design-job folders in the lead's private setup (BRAIN/design/jobs/...); kept as
+      Verbatim. Two lines pointed to design-job folders in the lead's private setup; the paths were replaced by "the lead dev's private design archive" (setup stays private). Was kept as
       written (pointers only, no content), flagged for the lead to keep or remove. Same in D-CX-051.
   - old: 12-events-plan.md
     purpose: Events feature plan
