@@ -44,6 +44,22 @@ any design work, then the vision and founders' brand base pages it links.
 - Work on a branch, open a PR; see `CONTRIBUTING.md`. Never push to `main`.
 - A design change to one screen or one asset is scope `asset`: note it in that job's notes, not as a decision card.
 
+<!-- BRAIN-DIGEST:start -->
+## Brain digest (GENERATED, do not edit)
+
+Project brain: contechos-brain (local copy usually at `../proviyaa-brain/contechos-brain`), project contechos.
+Made from brain commit 92f9b99.
+Read first: `../proviyaa-brain/contechos-brain/index.md` · state `../proviyaa-brain/contechos-brain/wiki/development/state.md`. Files beat this digest; it is a pointer, not a source of rules.
+
+Lanes (pages): product 0 · development 0 · design 0 · business 0 · marketing 0 · ops 0 · legal 0 · people 0 · research 0
+
+Decisions most relevant here (areas: design, product, development; accepted, public (access: all) only):
+- none yet
+
+All decisions: `../proviyaa-brain/contechos-brain/decisions/index.md`.
+digest-sha: 03c22ac569d4099c9731e73290280132305de244
+<!-- BRAIN-DIGEST:end -->
+
 ## Brain Contract v1 (every agent, every tool)
 1. READ ORDER: this file → contechos-brain/index.md (lanes + page list) → the one page you need → rg in the brain
    folder → Cognee search only if still unanswered. Files beat memory; code beats docs for "what exists".
