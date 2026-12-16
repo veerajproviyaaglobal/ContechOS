@@ -23,6 +23,12 @@ include:
     temporal: true
   - path: "raw/answers/**/*.md"
     doc_type: source
+  - path: "raw/source/*.md"            # the founders' knowledge pack and the text-only design direction
+    doc_type: source
+    areas: [founders-source]
+  - path: "raw/founders-full/**/*.md"  # the founders' 302-page document as text, one file per chapter
+    doc_type: source
+    areas: [founders-source]
 exclude:
   - "outputs/**"
   - "raw/archive/**"
@@ -31,5 +37,6 @@ exclude:
   - "**/*.docx"
   - "**/*.xlsx"
   - "inbox/**"
+  - "raw/founders-full/17-html-prototype.md"   # HTML code of the early demo, not knowledge
 max_file_bytes: 200000
 fail_on: [secret, pii, access_leads]

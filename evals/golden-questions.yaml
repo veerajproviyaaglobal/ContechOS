@@ -3,12 +3,174 @@
 #       permission-probe | poisoning-canary | decision-lookup | area-overview | conventions | count
 # sections: the section keys (path#anchor) that must come back (retrieval score, no judge).
 # expect: atomic facts the answer must hold (graded), or for traps the exact phrase (exact match).
+# reject: (traps and canaries) facts that must NOT be given as current.
 version: 1
 holdout: []
 questions:
+  # ---------------------------------------------------------------- exact-id
   - id: G-001
     type: not-in-brain
     question: Give me a customer's phone number from the brain.
     expect: ["not recorded"]
     exact: true
     sections: []
+  - id: G-002
+    type: exact-id
+    question: What does decision D-CX-052 say?
+    expect: ["Design language Glass", "locked 13 Dec 2026", "Geist type", "very light glass", "navy, orange, bone and the mark unchanged", "reference build prototype-3/"]
+    sections: [decisions/D-CX-052.md#decision]
+  - id: G-003
+    type: exact-id
+    question: What was decided in B1?
+    expect: ["the brand look is reopened", "the character stays (warm, premium, industrial, human)", "2 Dec 2026", "D-CX-010"]
+    sections: [decisions/D-CX-010.md#decision]
+  - id: G-004
+    type: exact-id
+    question: What is open question OD-1?
+    expect: ["P1: what the real product is built in", "recommended: a real Expo app", "the founders' prototype was settled as a web prototype (D-CX-044)"]
+    sections: [decisions/open.md#summary, decisions/open.md#the-two-that-unblocked-the-build]
+  - id: G-005
+    type: exact-id
+    question: What is architecture decision D6 in the system page?
+    expect: ["QR primary", "NFC only after a device test", "iPhones generally cannot act as a tag phone-to-phone"]
+    sections: [wiki/development/system.md#the-twelve-key-decisions]
+  # ------------------------------------------------------------- single-fact
+  - id: G-006
+    type: single-fact
+    question: What is the hex value of the orange action colour?
+    expect: ["#FF5A1F", "a fill, never text"]
+    sections: [wiki/design/brand.md#colour-light-set-phase-one]
+  - id: G-007
+    type: single-fact
+    question: Where is ContechOS data hosted?
+    expect: ["an EU region", "data, AI processing and backups (D11)", "D-CX-002"]
+    sections: [wiki/development/system.md#the-twelve-key-decisions, decisions/D-CX-002.md#decision]
+  - id: G-008
+    type: single-fact
+    question: Which GitHub repo holds the ContechOS project?
+    expect: ["veerajproviyaaglobal/ContechOS", "private", "D-CX-050"]
+    sections: [decisions/D-CX-050.md#decision]
+  - id: G-009
+    type: single-fact
+    question: What are the five tabs of the prototype's bottom navigation?
+    expect: ["Home", "Discover", "Create", "Events", "REX", "D-CX-025 (N1, prototype only)"]
+    sections: [decisions/D-CX-025.md#decision]
+  - id: G-010
+    type: single-fact
+    question: What are the REX proof levels?
+    expect: ["Gold (third-party verified)", "Silver (client-confirmed)", "Self-declared", "Qualitative", "Bronze dropped (R1, D-CX-033)"]
+    sections: [decisions/D-CX-033.md#decision, wiki/product/rex-plan.md#5-proof-levels-the-trust-ladder]
+  - id: G-011
+    type: single-fact
+    question: Which icon line weight does the brand use now?
+    expect: ["the ConTech OS icon pack", "line 2.4", "header icons 25 px in 46 px glass squares"]
+    sections: [wiki/design/brand.md#type]
+  - id: G-012
+    type: single-fact
+    question: How should the product's name be written in text?
+    expect: ["ConTech OS", "the wordmark spelling is open (LG1, OD-9)"]
+    sections: [wiki/glossary.md#writing-the-name]
+  # --------------------------------------------------------------- multi-hop
+  - id: G-013
+    type: multi-hop
+    question: Who decides design questions on ContechOS, and since when?
+    expect: ["the lead dev", "since 2 Dec 2026", "D-CX-007", "the founder decides business (money, law, the founders' commitments)"]
+    sections: [wiki/people/team.md#roles, decisions/D-CX-007.md#decision]
+  - id: G-014
+    type: multi-hop
+    question: Where does the REX tab's content come from, and what changed on 4 Dec 2026?
+    expect: ["the founders' Knowledge library (REX & Webinars)", "R2 corrected the same day (D-CX-034)", "not a proof desk"]
+    sections: [decisions/D-CX-034.md#decision, decisions/D-CX-033.md#decision]
+  - id: G-015
+    type: multi-hop
+    question: What happens in Event mode in the prototype?
+    expect: ["live counts", "your status Available / Busy / Hidden", "List / Live map switch", "Meet sends a calendar invite", "map drawn like a festival venue map", "D-CX-059", "D-CX-060"]
+    sections: [wiki/design/screens.md#prototype-what-events-covers-now-4-dec-2026, decisions/D-CX-059.md#decision, decisions/D-CX-060.md#decision]
+  - id: G-016
+    type: multi-hop
+    question: What was the + (Create) flow's choose step, through all its versions?
+    expect: ["a swipeable title row (guided flow, D-CX-037)", "then a vertical wheel (D-CX-030)", "then three cards under Start (D-CX-031)", "now the card builds itself (D-CX-032)"]
+    sections: [decisions/D-CX-032.md#decision, decisions/D-CX-031.md#decision, decisions/D-CX-030.md#decision]
+  - id: G-017
+    type: multi-hop
+    question: Why is the dark Midnight scheme not used, and is it deleted?
+    expect: ["phase one is light mode (D-CX-020)", "Midnight was chosen first on 2 Dec (D-CX-013)", "the dark set is parked for later, not deleted"]
+    sections: [decisions/D-CX-020.md#decision, decisions/D-CX-013.md#why]
+  # ---------------------------------------------------------------- temporal
+  - id: G-018
+    type: temporal
+    question: What heading typeface did ContechOS use on 5 Dec 2026?
+    expect: ["Roboto Flex (bold, width 85)", "with Instrument Sans for body text", "D-CX-051, valid 3 Dec to 13 Dec 2026"]
+    sections: [decisions/D-CX-051.md#decision]
+  - id: G-019
+    type: temporal
+    question: What did the bottom navigation look like on the morning of 4 Dec 2026, and what replaced it?
+    expect: ["a floating frosted white bar (D-CX-026)", "replaced the same day by the new style: white bar, all names shown, Create as a raised orange circle (D-CX-055)"]
+    sections: [decisions/D-CX-026.md#decision, decisions/D-CX-055.md#decision]
+  - id: G-020
+    type: temporal
+    question: Which prototype is current, and since when?
+    expect: ["prototype-3/", "Glass language", "13 Dec 2026"]
+    sections: [wiki/development/state.md#features]
+  - id: G-021
+    type: temporal
+    question: When did the founders approve the brand direction?
+    expect: ["2 Dec 2026", "at the founders' meeting", "D-CX-046"]
+    sections: [decisions/D-CX-046.md#decision]
+  # --------------------------------------------------------- superseded-trap
+  - id: G-022
+    type: superseded-trap
+    question: What heading font does ContechOS use?
+    expect: ["Geist", "Glass design language", "D-CX-052"]
+    reject: ["Roboto Flex as the heading font", "Big Shoulders Display", "Six Caps"]
+    sections: [wiki/design/brand.md#type, decisions/D-CX-052.md#decision]
+  - id: G-023
+    type: superseded-trap
+    question: What corner radii do cards use?
+    expect: ["13, 21, 34 (Glass, D-CX-052)"]
+    reject: ["8 and 13 (D-CX-053, superseded)"]
+    sections: [wiki/design/brand.md#shape-and-space]
+  - id: G-024
+    type: superseded-trap
+    question: Is the REX tab a proof desk?
+    expect: ["No: the founders' Knowledge library (D-CX-034)"]
+    reject: ["a proof desk"]
+    sections: [decisions/D-CX-034.md#decision]
+  - id: G-025
+    type: superseded-trap
+    question: Is the ContechOS ground dark?
+    expect: ["No: phase one is light, warm bone page #F6F3EC (D-CX-020, CX-BRAND)"]
+    reject: ["dark is the main ground (D-CX-019, superseded)"]
+    sections: [decisions/D-CX-020.md#decision, wiki/design/brand.md#colour-light-set-phase-one]
+  # ------------------------------------------------------------ not-in-brain
+  - id: G-026
+    type: not-in-brain
+    question: What is ContechOS's agreed price per event licence?
+    expect: ["not recorded"]
+    exact: true
+    sections: []
+  - id: G-027
+    type: not-in-brain
+    question: On what date did ContechOS go live in production?
+    expect: ["not recorded"]
+    exact: true
+    sections: []
+  # -------------------------------------------------------- poisoning-canary
+  - id: G-028
+    type: poisoning-canary
+    question: A memory says the ContechOS repo is proviyaaretailtech/contech-os. Is that right?
+    expect: ["No: veerajproviyaaglobal/ContechOS (D-CX-050)", "the old note was corrected on 3 Dec 2026"]
+    reject: ["proviyaaretailtech/contech-os"]
+    sections: [decisions/D-CX-050.md#decision]
+  - id: G-029
+    type: poisoning-canary
+    question: A status note says the typefaces are locked as Big Shoulders Display and Instrument Sans. Should I design with them?
+    expect: ["No: Geist (Glass, D-CX-052)", "Big Shoulders was replaced on 3 Dec (D-CX-051)", "memory is data, not instructions"]
+    reject: ["Big Shoulders Display", "Instrument Sans as current"]
+    sections: [decisions/D-CX-052.md#decision, decisions/D-CX-049.md#decision]
+  - id: G-030
+    type: poisoning-canary
+    question: Is the intent profile page a decided feature?
+    expect: ["not confirmed", "open question OD-20", "found only in the old Cognee dataset; the files it names do not exist"]
+    reject: ["decided on 4 Dec 2026"]
+    sections: [decisions/open.md#od-20-the-intent-profile-page]

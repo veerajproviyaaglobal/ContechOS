@@ -1,26 +1,25 @@
 ---
 id: CX-OPS
-title: Ops
+title: "Operations and support"
 project: contechos
 lane: ops
 sublane: null
 doc_type: ops
-areas: []
 access: team
 owner: lead-dev
 status: draft
 audience: internal
-last_reviewed: null
+last_reviewed: "2026-12-16"
 review_every_days: 90
 links_to: []
 source: null
 source_sha: null
 ingest: true
 ---
-# Ops
+# Operations and support
 
-Runbooks, incidents, repeated questions and stations.
-Nothing recorded yet: this lane is a stub.
+Runbooks, incidents and repeated questions.
+Nothing recorded yet: this lane is a stub (nothing is live).
 Owner: see `schema/lanes.yaml`.
 
 ## Pages

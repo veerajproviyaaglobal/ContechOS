@@ -34,6 +34,15 @@ Built from the Proviyaa brain template v1.0 (`brain-tools`).
 - **Changes go by branch + PR** (`brain/<person>/<topic>`); the lane's code owner approves and merges by hand. Run `check.py`; done means `OK`.
 - **Live systems:** a brain session never changes a live database, deploys or sends messages. Those need a person's instruction in the current chat.
 
+## ContechOS specifics
+
+- **Who decides:** the lead dev owns the project and decides product, design, architecture and setup (D-CX-007, 2 Dec 2026). The founder decides business: money, law and the founders' commitments. Lanes and deciders: `schema/lanes.yaml`; roles: `wiki/people/team.md`.
+- **Design work:** read `wiki/design/brand.md` first. The **Glass** design language is locked (D-CX-052, 13 Dec 2026): Geist for all type, very light glass, thick icons; navy, orange, bone and the mark unchanged; one orange main action per page. Older type rules (Six Caps, Big Shoulders Display, Roboto Flex headings, the edged look) are superseded: never design from them.
+- **Current prototype:** `prototype-3/` in the code repo `veerajproviyaaglobal/ContechOS`. The real product is designed, not built (`wiki/development/state.md`).
+- **Old file names** (`04-brand.md`, `06-decisions.md`, ...) still appear in quoted text: the table in `index.md` maps each one to its page.
+- **Quoted history keeps names.** Decision files keep the old log's words; in them "Veeraj" is the lead dev and "Vaishnavi" the founder (`wiki/people/team.md`).
+- **Raw sources:** `raw/source/` (the founders' pack, PDFs, design direction) and `raw/founders-full/` (their 302-page document as text, 19 parts). Quote them as the founders' working text (tier T3), never as checked facts.
+
 ## Brain Contract v1 (every agent, every tool)
 1. READ ORDER: this file → ./index.md (lanes + page list) → the one page you need → rg in the brain
    folder → Cognee search only if still unanswered. Files beat memory; code beats docs for "what exists".
